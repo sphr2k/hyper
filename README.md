@@ -10,7 +10,7 @@
   /></a>
 </p>
 
-Classic Hyper for macOS on Apple Silicon, a terminal built on web technologies. This is an independent fork of [Quine's Hyper](https://github.com/quine-global/hyper), itself a fork of [Vercel's Hyper](https://github.com/vercel/hyper). There are no releases yet.
+Classic Hyper for macOS on Apple Silicon, a terminal built on web technologies. This is an independent fork of [Quine's Hyper](https://github.com/quine-global/hyper), itself a fork of [Vercel's Hyper](https://github.com/vercel/hyper). Every merge that changes the app publishes a [release](https://github.com/sphr2k/hyper/releases) for arm64, signed ad hoc.
 
 [Decision](https://github.com/sphr2k/architecture/blob/main/docs/adr/026-hyper-macos-arm64.md) · [Specification](https://github.com/sphr2k/architecture/blob/main/docs/specs/hyper.md) · [Agent instructions](AGENTS.md)
 
@@ -21,7 +21,7 @@ With [mise](https://mise.jdx.dev), on macOS or x86_64 Linux:
 ```sh
 mise install
 mise run package   # dist/Hyper-0.0.0-mac-arm64.zip, signed ad hoc
-mise run check     # lint, tests and package, as in CI
+mise run check     # lint, tests and package, as in CI. On a Mac also the smoke test
 ```
 
 Bun bundles the app. On Linux, clang and lld compile two small native modules against a macOS SDK that the build downloads. CI builds there too.
