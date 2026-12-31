@@ -55,7 +55,12 @@ await Promise.all([
   cp(source('assets'), path.join(target, 'renderer', 'assets'), {recursive: true}),
   cp(source('app/static'), path.join(target, 'static'), {recursive: true}),
   cp(source('app/keymaps'), path.join(target, 'keymaps'), {recursive: true}),
-  ...['index.html', 'package.json', 'bun.lock', 'config/config-default.json', 'config/schema.json'].map((file) =>
+  // A release sets VERSION, such as v1.2.0. Every other build keeps the version of the source.
+  Bun.write(
+    path.join(target, 'package.json'),
+    JSON.stringify({...app, version: /^v(\d+\.\d+\.\d+)$/.exec(process.env.VERSION ?? '')?.[1] ?? app.version}, null, 2)
+  ),
+  ...['index.html', 'bun.lock', 'config/config-default.json', 'config/schema.json'].map((file) =>
     cp(source(`app/${file}`), path.join(target, file))
   )
 ]);

@@ -10,4 +10,4 @@ permissions:
   attestations: read
 jobs:
   ci:
-    uses: sphr2k/ci/.github/workflows/product.yml@main
+    uses: sphr2k/ci/.github/workflows/product.yml@feat/macos-app

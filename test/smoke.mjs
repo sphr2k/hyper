@@ -1,7 +1,17 @@
-// Drives the packaged app on a Mac without showing a window: `bun run smoke`.
+// Drives the app from the newest ZIP in dist/ on a Mac without showing a window: `bun run smoke`.
 // With --clipboard it also tests copy and paste, which replaces what is in the clipboard.
 import {execFileSync} from 'node:child_process';
-import {existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync} from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  writeFileSync
+} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 
@@ -13,8 +23,17 @@ const config = {shell: '/bin/bash', shellArgs: ['--norc', '--noprofile'], copyOn
 mkdirSync(file('Hyper'));
 writeFileSync(file('Hyper/hyper.json'), JSON.stringify({config}));
 
+const dist = path.resolve(import.meta.dirname, '../dist');
+const [archive] = readdirSync(dist)
+  .filter((name) => name.endsWith('-mac-arm64.zip'))
+  .map((name) => path.join(dist, name))
+  .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+if (!archive) throw new Error('dist/ has no ZIP, run `mise run package` first');
+console.log(path.basename(archive));
+execFileSync('ditto', ['-x', '-k', archive, directory]);
+
 const app = await _electron.launch({
-  executablePath: path.resolve(import.meta.dirname, '../dist/mac-arm64/Hyper.app/Contents/MacOS/Hyper'),
+  executablePath: file('Hyper.app/Contents/MacOS/Hyper'),
   args: [`--user-data-dir=${file('data')}`],
   env: {...process.env, XDG_CONFIG_HOME: directory}
 });
