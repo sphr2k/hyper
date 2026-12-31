@@ -43,9 +43,7 @@
       "lightCoral": "#F08080"
     },
     "shell": "",
-    "shellArgs": [
-      "--login"
-    ],
+    "shellArgs": ["--login"],
     "env": {},
     "bell": "SOUND",
     "bellSound": null,
@@ -54,7 +52,6 @@
     "defaultSSHApp": true,
     "quickEdit": false,
     "macOptionSelectionMode": "vertical",
-    "webGLRenderer": false,
     "webLinksActivationKey": "",
     "disableLigatures": true,
     "preserveCWD": true,

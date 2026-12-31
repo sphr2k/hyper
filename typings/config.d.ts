@@ -145,11 +145,6 @@ type profileConfigOptions = {
   /** custom CSS to embed in the terminal window */
   termCSS: string;
   uiFontFamily?: string;
-  /**
-   * Whether to use the WebGL renderer. Set it to false to use canvas-based
-   * rendering (slower, but supports transparent backgrounds)
-   */
-  webGLRenderer: boolean;
   // TODO: does not pick up config changes automatically, need to restart terminal
   /**
    * keypress required for weblink activation: [ctrl | alt | meta | shift]

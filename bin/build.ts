@@ -36,7 +36,9 @@ const options = {
 
 await rm(target, {recursive: true, force: true});
 await mkdir(path.join(target, 'config'), {recursive: true});
-await $`typescript-json-schema typings/config.d.ts rawConfig -o app/config/schema.json --required --skipLibCheck`.cwd(root);
+await $`typescript-json-schema typings/config.d.ts rawConfig -o app/config/schema.json --required --skipLibCheck`.cwd(
+  root
+);
 await Promise.all([
   Bun.build({
     ...options,

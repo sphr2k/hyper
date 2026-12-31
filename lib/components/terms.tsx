@@ -108,7 +108,6 @@ export default class Terms extends React.Component<React.PropsWithChildren<Terms
             onCloseSearch: this.props.onCloseSearch,
             onContextMenu: this.props.onContextMenu,
             quickEdit: this.props.quickEdit,
-            webGLRenderer: this.props.webGLRenderer,
             webLinksActivationKey: this.props.webLinksActivationKey,
             macOptionSelectionMode: this.props.macOptionSelectionMode,
             disableLigatures: this.props.disableLigatures,

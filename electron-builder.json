@@ -5,16 +5,12 @@
   "directories": {
     "app": "target"
   },
-  "files": [
-    "!node_modules/node-pty/prebuilds/{darwin-x64,win32-*}"
-  ],
+  "files": ["!node_modules/node-pty/prebuilds/{darwin-x64,win32-*}"],
   "extraResources": [
     {
       "from": "./build/mac/",
       "to": "./bin/",
-      "filter": [
-        "hyper"
-      ]
+      "filter": ["hyper"]
     }
   ],
   "artifactName": "${productName}-${version}-${arch}.${ext}",
@@ -22,9 +18,7 @@
     "target": [
       {
         "target": "zip",
-        "arch": [
-          "arm64"
-        ]
+        "arch": ["arm64"]
       }
     ],
     "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
@@ -35,20 +29,13 @@
           "CFBundleTypeName": "Folders",
           "CFBundleTypeRole": "Viewer",
           "LSHandlerRank": "Alternate",
-          "LSItemContentTypes": [
-            "public.folder",
-            "com.apple.bundle",
-            "com.apple.package",
-            "com.apple.resolvable"
-          ]
+          "LSItemContentTypes": ["public.folder", "com.apple.bundle", "com.apple.package", "com.apple.resolvable"]
         },
         {
           "CFBundleTypeName": "UnixExecutables",
           "CFBundleTypeRole": "Shell",
           "LSHandlerRank": "Alternate",
-          "LSItemContentTypes": [
-            "public.unix-executable"
-          ]
+          "LSItemContentTypes": ["public.unix-executable"]
         }
       ],
       "NSAppleEventsUsageDescription": "An application in Hyper wants to use AppleScript.",
@@ -75,13 +62,8 @@
   },
   "protocols": {
     "name": "ssh URL",
-    "schemes": [
-      "ssh"
-    ]
+    "schemes": ["ssh"]
   },
   "publish": null,
-  "electronLanguages": [
-    "en",
-    "de"
-  ]
+  "electronLanguages": ["en", "de"]
 }

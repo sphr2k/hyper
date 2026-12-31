@@ -1,0 +1,14 @@
+dist
+target
+cache
+assets
+build
+react-icons
+bun.lock
+mise.lock
+.vscode
+.claude
+*.md
+*.html
+*.yml
+app/config/schema.json

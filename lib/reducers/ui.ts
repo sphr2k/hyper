@@ -96,7 +96,6 @@ const initial: uiState = Immutable<Mutable<uiState>>({
   showHamburgerMenu: '',
   showWindowControls: '',
   quickEdit: false,
-  webGLRenderer: true,
   webLinksActivationKey: '',
   macOptionSelectionMode: 'vertical',
   disableLigatures: true,
@@ -239,10 +238,6 @@ const reducer: IUiReducer = (state = initial, action) => {
 
             if (typeof config.quickEdit !== 'undefined' && config.quickEdit !== null) {
               ret.quickEdit = config.quickEdit;
-            }
-
-            if (config.webGLRenderer !== undefined) {
-              ret.webGLRenderer = config.webGLRenderer;
             }
 
             if (config.webLinksActivationKey !== undefined) {
