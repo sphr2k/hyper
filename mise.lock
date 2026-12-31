@@ -2,6 +2,36 @@
 
 lockfile_version = 5
 
+[[tools.bun]]
+version = "1.5.0"
+backend = "core:bun"
+specifiers = ["1.5.0"]
+
+[tools.bun."platforms.linux-x64"]
+checksum = "sha256:a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900958804"
+
+[tools.bun."platforms.linux-x64-baseline"]
+checksum = "sha256:95e57eecbe15d4570b0353bad0e9eee33656c8a4e533aee867781adbe2da701d"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-baseline.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900961103"
+
+[tools.bun."platforms.linux-x64-musl"]
+checksum = "sha256:f8fbc2b0bdb495733e70306a627e4ea86d82ae6d4193b7f0a1c941a7c33f7d71"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-musl.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900959252"
+
+[tools.bun."platforms.linux-x64-musl-baseline"]
+checksum = "sha256:a68553da0160d45be95d8eca6d4a34320877edf6e5b81286d69080cd956bfa74"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64-musl-baseline.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900961582"
+
+[tools.bun."platforms.macos-arm64"]
+checksum = "sha256:f194c2c97c18cf3b1e55b5be86bcc6f31d8fb614e196da266986df44027e6e67"
+url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-aarch64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/900958532"
+
 [[tools."github:indygreg/apple-platform-rs"]]
 version = "0.29.0"
 backend = "github:indygreg/apple-platform-rs"
@@ -22,30 +52,14 @@ url = "https://github.com/indygreg/apple-platform-rs/releases/download/apple-cod
 url_api = "https://api.github.com/repos/indygreg/apple-platform-rs/releases/assets/209933446"
 
 [[tools.node]]
-version = "22.22.2"
+version = "24.24.0"
 backend = "core:node"
-specifiers = ["22.22.2"]
+specifiers = ["24.24.0"]
 
 [tools.node."platforms.linux-x64"]
-checksum = "sha256:978978a635eef872fa68beae09f0aad0bbbae6757e444da80b570964a97e62a3"
-url = "https://nodejs.org/dist/v22.22.2/node-v22.22.2-linux-x64.tar.gz"
+checksum = "sha256:dde10a3a9dc4b3a942ecd0aef322dd9ed3ad869eebe7988cfba8101efd6ea937"
+url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.gz"
 
 [tools.node."platforms.macos-arm64"]
-checksum = "sha256:db4b275b83736df67533529a18cc55de2549a8329ace6c7bcc68f8d22d3c9000"
-url = "https://nodejs.org/dist/v22.22.2/node-v22.22.2-darwin-arm64.tar.gz"
-
-[[tools.pnpm]]
-version = "10.34.9"
-backend = "aqua:pnpm/pnpm"
-specifiers = ["10.34.9"]
-
-[tools.pnpm."platforms.linux-x64"]
-checksum = "sha256:3ec79240658f0ee4e8977f21ee2c598c7a8b8d06b86dc564f2ec6cb099fd8ac2"
-checksum_source = "mise-versions"
-url = "https://github.com/pnpm/pnpm/releases/download/v10.34.9/pnpm-linux-x64"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/675654765"
-
-[tools.pnpm."platforms.macos-arm64"]
-checksum = "sha256:984b2f4316de371dc314243649e5f9ea392195d541dedbfdb990dc24d6c6e1a2"
-url = "https://github.com/pnpm/pnpm/releases/download/v10.34.9/pnpm-macos-arm64"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/675654768"
+checksum = "sha256:a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14"
+url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz"

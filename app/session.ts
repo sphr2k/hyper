@@ -1,11 +1,12 @@
 import {EventEmitter} from 'events';
 import {StringDecoder} from 'string_decoder';
 
+import {app} from 'electron';
+
 import defaultShell from 'default-shell';
 import type {IPty, spawn as npSpawn} from 'node-pty';
 
 import * as config from './config';
-import {productName, version} from './package.json';
 import {getFallBackShellConfig} from './utils/shell-fallback';
 
 const createNodePtyError = () =>
@@ -127,8 +128,8 @@ export default class Session extends EventEmitter {
       LANG: `${new Intl.DateTimeFormat().resolvedOptions().locale.replace(/-/, '_')}.UTF-8`,
       TERM: 'xterm-256color',
       COLORTERM: 'truecolor',
-      TERM_PROGRAM: productName,
-      TERM_PROGRAM_VERSION: version,
+      TERM_PROGRAM: app.name,
+      TERM_PROGRAM_VERSION: app.getVersion(),
       ...envFromConfig
     };
     // Electron has a default value for process.env.GOOGLE_API_KEY

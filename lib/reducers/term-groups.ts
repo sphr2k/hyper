@@ -1,6 +1,5 @@
 import Immutable from 'seamless-immutable';
 import type {Immutable as ImmutableType} from 'seamless-immutable';
-import {v4 as uuidv4} from 'uuid';
 
 import {SESSION_ADD, SESSION_SET_ACTIVE} from '../../typings/constants/sessions';
 import type {SessionAddAction} from '../../typings/constants/sessions';
@@ -88,7 +87,7 @@ const splitGroup = (state: ITermState, action: SessionAddAction) => {
   //      P      ->         /   \
   //                       G     G
   const newSession = TermGroup({
-    uid: uuidv4(),
+    uid: crypto.randomUUID(),
     sessionUid: uid,
     parentUid: parentGroup.uid
   });
@@ -96,7 +95,7 @@ const splitGroup = (state: ITermState, action: SessionAddAction) => {
   state = state.setIn(['termGroups', newSession.uid], newSession);
   if (parentGroup.sessionUid) {
     const existingSession = TermGroup({
-      uid: uuidv4(),
+      uid: crypto.randomUUID(),
       sessionUid: parentGroup.sessionUid,
       parentUid: parentGroup.uid
     });
@@ -203,7 +202,7 @@ const reducer: ITermGroupReducer = (state = initialState, action) => {
         return setActiveGroup(state, action);
       }
 
-      const uid = uuidv4();
+      const uid = crypto.randomUUID();
       const termGroup = TermGroup({
         uid,
         sessionUid: action.uid
