@@ -67,7 +67,7 @@
     "eslint-plugin-import": "2.31.0",
     "eslint-plugin-json-schema-validator": "5.5.1",
     "eslint-plugin-jsonc": "2.21.1",
-    "eslint-plugin-lodash": "7.4.0",
+    "eslint-plugin-lodash": "8.1.0",
     "eslint-plugin-prettier": "5.5.7",
     "eslint-plugin-react": "7.37.5",
     "native-process-working-directory": "1.0.2",
