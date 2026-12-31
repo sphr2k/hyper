@@ -1,0 +1,19 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Only what is special here. The rules for every repository are in .github/renovate/config.json of sphr2k/ci. Nothing merges on its own: every package, also a build tool, can end up in the released app.",
+  "automerge": false,
+  "packageRules": [
+    {
+      "description": "Its add-ons only work with the matching version.",
+      "matchPackageNames": ["@xterm/**"],
+      "groupName": "xterm.js",
+      "separateMajorMinor": false
+    },
+    {
+      "description": "CI does not start the app. Run `mise run smoke` on a Mac before the merge.",
+      "matchPackageNames": ["electron", "node-pty"],
+      "groupName": "electron",
+      "separateMajorMinor": false
+    }
+  ]
+}

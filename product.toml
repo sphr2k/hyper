@@ -1,4 +1,4 @@
-not-shipped = ["test", "renovate.json", "CONTRIBUTORS.md", ".vscode", ".husky", ".editorconfig", ".eslintignore", ".eslintrc.json", "tsconfig.eslint.json"]
+not-shipped = ["test", "renovate.json", "mise.toml", "mise.lock", "CONTRIBUTORS.md", ".vscode", ".husky", ".editorconfig", ".eslintignore", ".eslintrc.json", "tsconfig.eslint.json"]
 initial-version = "v0.1.0"
 
 [macos-app]
