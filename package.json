@@ -76,7 +76,7 @@
     "prettier": "3.10.3",
     "quine-electron-drag-click": "2.0.0",
     "styled-jsx": "5.1.7",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "typescript-json-schema": "0.68.0"
   },
   "overrides": {
