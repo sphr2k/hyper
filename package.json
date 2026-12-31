@@ -42,9 +42,9 @@
     "use-device-pixel-ratio": "2.0.0"
   },
   "devDependencies": {
-    "@babel/core": "7.29.19",
-    "@babel/preset-react": "7.29.17",
-    "@babel/preset-typescript": "7.29.17",
+    "@babel/core": "8.1.9",
+    "@babel/preset-react": "8.1.5",
+    "@babel/preset-typescript": "8.1.8",
     "@types/babel__core": "7.20.5",
     "@types/bun": "1.4.3",
     "@types/color": "4.2.1",
