@@ -1,0 +1,29 @@
+[settings]
+lockfile = true
+lockfile_platforms = ["linux-x64", "macos-arm64"]
+
+[tools]
+node = "22.22.2"
+pnpm = "10.34.9"
+"github:indygreg/apple-platform-rs" = { version = "0.29.0", version_prefix = "apple-codesign/", bin = "rcodesign" }
+
+[tasks.install]
+run = "pnpm install --frozen-lockfile"
+
+[tasks.lint]
+depends = ["install"]
+run = "pnpm run lint:ci"
+
+[tasks.test]
+depends = ["install"]
+run = "pnpm run test"
+
+# dist/ gets the signed app for macOS arm64, also on Linux.
+[tasks.package]
+depends = ["install"]
+wait_for = ["test"]
+run = "pnpm run dist"
+
+# CI runs only this task.
+[tasks.check]
+depends = ["lint", "test", "package"]
