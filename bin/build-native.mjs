@@ -50,7 +50,7 @@ function compile(name, source, output, frameworks = []) {
   const release = path.join(directory, 'build', 'Release');
   mkdirSync(release, {recursive: true});
   run('clang++', [
-    ...['--target=arm64-apple-macos12.0', '-isysroot', sysroot, ...linker],
+    ...['--target=arm64-apple-macos13.0', '-isysroot', sysroot, ...linker],
     ...['-std=c++20', '-stdlib=libc++', '-O2', '-fno-exceptions', '-DNAPI_DISABLE_CPP_EXCEPTIONS'],
     ...['-DNODE_GYP_MODULE_NAME=addon', '-I', nodeHeaders, '-I', napi],
     ...['-bundle', '-undefined', 'dynamic_lookup', ...frameworks.flatMap((framework) => ['-framework', framework])],
