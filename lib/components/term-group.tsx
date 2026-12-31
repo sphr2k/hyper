@@ -4,17 +4,13 @@ import {connect} from 'react-redux';
 
 import type {HyperState, HyperDispatch, TermGroupProps, TermGroupOwnProps} from '../../typings/hyper';
 import {resizeTermGroup} from '../actions/term-groups';
-import {decorate, getTermProps, getTermGroupProps} from '../utils/plugins';
 
-import SplitPane_ from './split-pane';
-import Term_ from './term';
-
-const Term = decorate(Term_, 'Term');
-const SplitPane = decorate(SplitPane_, 'SplitPane');
+import SplitPane from './split-pane';
+import Term from './term';
 
 class TermGroup_ extends React.PureComponent<TermGroupProps> {
   bound: WeakMap<(uid: string, ...args: any[]) => any, Record<string, (...args: any[]) => any>>;
-  term?: Term_ | null;
+  term?: Term | null;
   constructor(props: TermGroupProps, context: any) {
     super(props, context);
     this.bound = new WeakMap();
@@ -54,7 +50,7 @@ class TermGroup_ extends React.PureComponent<TermGroupProps> {
     );
   }
 
-  onTermRef = (uid: string, term: Term_ | null) => {
+  onTermRef = (uid: string, term: Term | null) => {
     this.term = term;
     this.props.ref_(uid, term);
   };
@@ -62,7 +58,7 @@ class TermGroup_ extends React.PureComponent<TermGroupProps> {
   renderTerm(uid: string) {
     const session = this.props.sessions[uid];
     const termRef = this.props.terms[uid];
-    const props = getTermProps(uid, this.props, {
+    const props = {
       isTermActive: uid === this.props.activeSession,
       term: termRef ? termRef.term : null,
       fitAddon: termRef ? termRef.fitAddon : null,
@@ -108,10 +104,9 @@ class TermGroup_ extends React.PureComponent<TermGroupProps> {
       macOptionSelectionMode: this.props.macOptionSelectionMode,
       disableLigatures: this.props.disableLigatures,
       screenReaderMode: this.props.screenReaderMode,
-      windowsPty: this.props.windowsPty,
       imageSupport: this.props.imageSupport,
       uid
-    });
+    };
 
     // This will create a new ref_ function for every render,
     // which is inefficient. Should maybe do something similar
@@ -126,13 +121,7 @@ class TermGroup_ extends React.PureComponent<TermGroupProps> {
     }
 
     const groups = childGroups.asMutable().map((child) => {
-      const props = getTermGroupProps(
-        child.uid,
-        this.props.parentProps,
-        Object.assign({}, this.props, {termGroup: child})
-      );
-
-      return <DecoratedTermGroup key={child.uid} {...props} />;
+      return <TermGroup key={child.uid} {...this.props} termGroup={child} />;
     });
 
     return this.renderSplit(groups);
@@ -150,8 +139,6 @@ const mapDispatchToProps = (dispatch: HyperDispatch, ownProps: TermGroupOwnProps
 });
 
 const TermGroup = connect(mapStateToProps, mapDispatchToProps, null, {forwardRef: true})(TermGroup_);
-
-const DecoratedTermGroup = decorate(TermGroup, 'TermGroup');
 
 export default TermGroup;
 

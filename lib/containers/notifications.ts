@@ -1,8 +1,8 @@
+import {connect} from 'react-redux';
+
 import type {HyperState, HyperDispatch} from '../../typings/hyper';
 import {dismissNotification} from '../actions/notifications';
-import {installUpdate} from '../actions/updater';
 import Notifications from '../components/notifications';
-import {connect} from '../utils/plugins';
 
 const mapStateToProps = (state: HyperState) => {
   const {ui} = state;
@@ -14,16 +14,6 @@ const mapStateToProps = (state: HyperState) => {
     resizeShowing: boolean;
     cols: number | null;
     rows: number | null;
-    updateShowing: boolean;
-    updateVersion: string | null;
-    updateNote: string | null;
-    updateReleaseUrl: string | null;
-    updateCanInstall: boolean | null;
-    updateCommand: string | null;
-    messageShowing: boolean;
-    messageText: string | null;
-    messageURL: string | null;
-    messageDismissable: boolean | null;
   }> = {};
 
   if (notifications.font) {
@@ -49,26 +39,6 @@ const mapStateToProps = (state: HyperState) => {
     };
   }
 
-  if (notifications.updates) {
-    state_ = {
-      ...state_,
-      updateShowing: true,
-      updateVersion: ui.updateVersion,
-      updateNote: ui.updateNotes!.split('\n')[0],
-      updateReleaseUrl: ui.updateReleaseUrl,
-      updateCanInstall: ui.updateCanInstall,
-      updateCommand: ui.updateCommand
-    };
-  } else if (notifications.message) {
-    state_ = {
-      ...state_,
-      messageShowing: true,
-      messageText: ui.messageText,
-      messageURL: ui.messageURL,
-      messageDismissable: ui.messageDismissable
-    };
-  }
-
   return state_;
 };
 
@@ -79,20 +49,11 @@ const mapDispatchToProps = (dispatch: HyperDispatch) => {
     },
     onDismissResize: () => {
       dispatch(dismissNotification('resize'));
-    },
-    onDismissUpdate: () => {
-      dispatch(dismissNotification('updates'));
-    },
-    onDismissMessage: () => {
-      dispatch(dismissNotification('message'));
-    },
-    onUpdateInstall: () => {
-      dispatch(installUpdate());
     }
   };
 };
 
-const NotificationsContainer = connect(mapStateToProps, mapDispatchToProps, null)(Notifications, 'Notifications');
+const NotificationsContainer = connect(mapStateToProps, mapDispatchToProps)(Notifications);
 
 export default NotificationsContainer;
 

@@ -10,13 +10,6 @@ if (['--help', '-v', '--version'].includes(process.argv[1])) {
   process.exit();
 }
 
-// Enable remote module
-// eslint-disable-next-line import/order
-import {initialize as remoteInitialize} from '@electron/remote/main';
-console.log('[main] initializing @electron/remote');
-remoteInitialize();
-console.log('[main] @electron/remote initialized');
-
 // set up config
 // eslint-disable-next-line import/order
 import * as config from './config';
@@ -30,13 +23,12 @@ import {resolve} from 'path';
 import {promisify} from 'util';
 
 // Packages
-import {app, BrowserWindow, Menu, screen} from 'electron';
+import {app, BrowserWindow, ipcMain, Menu, screen} from 'electron';
 
 import isDev from 'electron-is-dev';
 import {gitDescribe} from 'git-describe';
 
 import * as AppMenu from './menus/menu';
-import * as plugins from './plugins';
 import {newWindow} from './ui/window';
 import {installCLI} from './utils/cli-install';
 import {parseSSHUrl} from './utils/ssh-url';
@@ -44,13 +36,10 @@ import * as windowUtils from './utils/window-utils';
 
 const windowSet = new Set<BrowserWindow>([]);
 
-// expose to plugins
 app.config = config;
-app.plugins = plugins;
 app.getWindows = () => new Set([...windowSet]); // return a clone
 
 // function to retrieve the last focused window in windowSet;
-// added to app object in order to expose it to plugins.
 app.getLastFocusedWindow = () => {
   if (!windowSet.size) {
     return null;
@@ -80,6 +69,15 @@ if (isDev) {
   console.log('running in prod mode');
 }
 
+// A window reads its config before it draws anything.
+ipcMain.on('getProfileName', (event) => {
+  event.returnValue = BrowserWindow.fromWebContents(event.sender)!.profileName;
+});
+ipcMain.on('getConfig', (event) => {
+  event.returnValue = config.getWindowConfig(BrowserWindow.fromWebContents(event.sender)!.profileName);
+});
+ipcMain.handle('getKeymaps', () => config.getKeymaps());
+
 const url = `file://${resolve(isDev ? __dirname : app.getAppPath(), 'index.html')}`;
 console.log('electron will open', url);
 
@@ -108,13 +106,10 @@ async function installDevExtensions(isDev_: boolean) {
   );
 }
 
-if (process.platform === 'darwin') {
-  const execFile = promisify(execFileCallback);
-  const appName = isDev ? 'com.github.Electron' : app.getName();
-  execFile('defaults', ['write', appName, 'ApplePressAndHoldEnabled', '-bool', 'false']).catch((err: Error) =>
-    console.error('defaults write failed:', err)
-  );
-}
+const appDomain = isDev ? 'com.github.Electron' : app.getName();
+promisify(execFileCallback)('defaults', ['write', appDomain, 'ApplePressAndHoldEnabled', '-bool', 'false']).catch(
+  (err: Error) => console.error('defaults write failed:', err)
+);
 
 // eslint-disable-next-line @typescript-eslint/no-misused-promises
 app.on('ready', () => {
@@ -134,7 +129,7 @@ app.on('ready', () => {
         options: {size?: [number, number]; position?: [number, number]} = {},
         profileName: string = config.getDefaultProfile()
       ) {
-        const cfg = plugins.getDecoratedConfig(profileName);
+        const cfg = config.getWindowConfig(profileName);
 
         const winSet = config.getWin();
         let [startX, startY] = winSet.position;
@@ -221,7 +216,6 @@ app.on('ready', () => {
       // when opening create a new window
       createWindow();
 
-      // expose to plugins
       app.createWindow = createWindow;
 
       // mac only. when the dock icon is clicked
@@ -233,34 +227,26 @@ app.on('ready', () => {
         }
       });
 
-      app.on('window-all-closed', () => {
-        if (process.platform !== 'darwin') {
-          app.quit();
-        }
-      });
+      // the app keeps running without windows
+      app.on('window-all-closed', () => {});
 
       const makeMenu = () => {
-        const menu = plugins.decorateMenu(AppMenu.createMenu(createWindow, plugins.getLoadedPluginVersions));
+        const menu = AppMenu.createMenu();
 
-        // If we're on Mac make a Dock Menu
-        if (process.platform === 'darwin') {
-          const dockMenu = Menu.buildFromTemplate([
-            {
-              label: 'New Window',
-              click() {
-                createWindow();
-              }
+        const dockMenu = Menu.buildFromTemplate([
+          {
+            label: 'New Window',
+            click() {
+              createWindow();
             }
-          ]);
-          app.dock?.setMenu(dockMenu);
-        }
+          }
+        ]);
+        app.dock?.setMenu(dockMenu);
 
         Menu.setApplicationMenu(AppMenu.buildMenu(menu));
       };
 
-      plugins.onApp(app);
       makeMenu();
-      plugins.subscribe(plugins.onApp.bind(undefined, app));
       config.subscribe(makeMenu);
       if (!isDev) {
         // check if should be set/removed as default ssh protocol client

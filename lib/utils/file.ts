@@ -14,10 +14,6 @@ import fs from 'fs';
 import type {Stats} from 'fs';
 
 export function isExecutable(fileStat: Stats): boolean {
-  if (process.platform === 'win32') {
-    return true;
-  }
-
   return Boolean(fileStat.mode & 0o0001 || fileStat.mode & 0o0010 || fileStat.mode & 0o0100);
 }
 

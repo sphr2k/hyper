@@ -1,6 +1,5 @@
 {
   "window:devtools": "command+alt+i",
-  "window:reload": "command+shift+r",
   "window:reloadFull": "command+shift+f5",
   "window:preferences": "command+,",
   "zoom:reset": "command+0",
@@ -50,6 +49,5 @@
   "editor:deleteBeginningLine": "command+backspace",
   "editor:deleteEndLine": "command+delete",
   "editor:clearBuffer": "command+k",
-  "editor:break": "ctrl+c",
-  "plugins:update": "command+shift+u"
+  "editor:break": "ctrl+c"
 }

@@ -9,13 +9,6 @@ const viewMenu = (
     submenu: [
       {
         label: 'Reload',
-        accelerator: commandKeys['window:reload'],
-        click(item, focusedWindow) {
-          execCommand('window:reload', focusedWindow as BrowserWindow);
-        }
-      },
-      {
-        label: 'Full Reload',
         accelerator: commandKeys['window:reloadFull'],
         click(item, focusedWindow) {
           execCommand('window:reloadFull', focusedWindow as BrowserWindow);

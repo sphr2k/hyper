@@ -41,7 +41,6 @@ function Tab(props: TabProps) {
         } ${hasActivity ? 'tab_hasActivity' : ''}`}
         ref={ref}
       >
-        {props.customChildrenBefore}
         <span
           className={`tab_text ${isLast ? 'tab_textLast' : ''} ${isActive ? 'tab_textActive' : ''}`}
           onClick={handleClick}
@@ -56,7 +55,6 @@ function Tab(props: TabProps) {
             <use xlinkHref="./renderer/assets/icons.svg#close-tab" />
           </svg>
         </i>
-        {props.customChildren}
       </li>
 
       <style jsx>{`

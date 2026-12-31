@@ -3,12 +3,10 @@ import React, {forwardRef, useEffect, useState} from 'react';
 import debounce from 'lodash/debounce';
 
 import type {ITab, TabsProps} from '../../typings/hyper';
-import {decorate, getTabProps} from '../utils/plugins';
 
 import DropdownButton from './new-tab';
-import Tab_ from './tab';
+import Tab from './tab';
 
-const Tab = decorate(Tab_, 'Tab');
 const isMac = /Mac/.test(navigator.userAgent);
 
 const Tabs = forwardRef<HTMLElement, TabsProps>((props, ref) => {
@@ -44,14 +42,13 @@ const Tabs = forwardRef<HTMLElement, TabsProps>((props, ref) => {
 
   return (
     <nav className={`tabs_nav ${hide ? 'tabs_hiddenNav' : ''}`} ref={ref}>
-      {props.customChildrenBefore}
       {tabs.length === 1 && isMac ? <div className="tabs_title">{tabs[0].title}</div> : null}
       {tabs.length > 1 ? (
         <>
           <ul key="list" className={`tabs_list ${fullScreen && isMac ? 'tabs_fullScreen' : ''}`} onWheel={handleWheel}>
             {tabs.map((tab, i) => {
               const {uid, title, isActive, hasActivity} = tab;
-              const tabProps = getTabProps(tab, props, {
+              const tabProps = {
                 text: title === '' ? 'Shell' : title,
                 isFirst: i === 0,
                 isLast: tabs.length - 1 === i,
@@ -61,7 +58,7 @@ const Tabs = forwardRef<HTMLElement, TabsProps>((props, ref) => {
                 onSelect: onChange.bind(null, uid),
                 onClose: onClose.bind(null, uid),
                 lastFocused: undefined as Date | undefined
-              });
+              };
               if (shouldFocusCounter.index === i) {
                 tabProps.lastFocused = shouldFocusCounter.when;
               }
@@ -78,7 +75,6 @@ const Tabs = forwardRef<HTMLElement, TabsProps>((props, ref) => {
         </>
       ) : null}
       <DropdownButton {...props} tabsVisible={tabs.length > 1} />
-      {props.customChildren}
 
       <style jsx>{`
         .tabs_nav {

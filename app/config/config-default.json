@@ -1,7 +1,6 @@
 {
   "$schema": "./schema.json",
   "config": {
-    "updateChannel": "stable",
     "fontSize": 12,
     "fontFamily": "Menlo, \"DejaVu Sans Mono\", Consolas, \"Lucida Console\", monospace",
     "fontWeight": "normal",
@@ -58,8 +57,6 @@
     "webGLRenderer": false,
     "webLinksActivationKey": "",
     "disableLigatures": true,
-    "disableAutoUpdates": false,
-    "autoUpdatePlugins": true,
     "preserveCWD": true,
     "screenReaderMode": false,
     "imageSupport": true,
@@ -71,7 +68,5 @@
       }
     ]
   },
-  "plugins": [],
-  "localPlugins": [],
   "keymaps": {}
 }

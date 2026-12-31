@@ -4,9 +4,8 @@ import type {BrowserWindow} from 'electron';
 
 // Utilities
 import {execCommand} from '../commands';
-import {getConfig} from '../config';
+import {getConfig, getKeymaps} from '../config';
 import {icon} from '../config/paths';
-import {getDecoratedKeymaps} from '../plugins';
 import {getRendererTypes} from '../utils/renderer-utils';
 
 import darwinMenu from './menus/darwin';
@@ -22,29 +21,15 @@ const appVersion = app.getVersion();
 
 let menu_: Menu;
 
-export const createMenu = (
-  createWindow: (fn?: (win: BrowserWindow) => void, options?: Record<string, any>) => BrowserWindow,
-  getLoadedPluginVersions: () => {name: string; version: string}[]
-) => {
-  const config = getConfig();
+export const createMenu = () => {
   // We take only first shortcut in array for each command
-  const allCommandKeys = getDecoratedKeymaps();
+  const allCommandKeys = getKeymaps();
   const commandKeys = Object.keys(allCommandKeys).reduce((result: Record<string, string>, command) => {
     result[command] = allCommandKeys[command][0];
     return result;
   }, {});
 
-  let updateChannel = 'stable';
-
-  if (config?.updateChannel && config.updateChannel === 'canary') {
-    updateChannel = 'canary';
-  }
-
   const showAbout = () => {
-    const loadedPlugins = getLoadedPluginVersions();
-    const pluginList =
-      loadedPlugins.length === 0 ? 'none' : loadedPlugins.map((plugin) => `\n  ${plugin.name} (${plugin.version})`);
-
     const rendererCounts = Object.values(getRendererTypes()).reduce((acc: Record<string, number>, type) => {
       acc[type] = acc[type] ? acc[type] + 1 : 1;
       return acc;
@@ -55,12 +40,11 @@ export const createMenu = (
 
     void dialog.showMessageBox({
       title: `About ${appName}`,
-      message: `${appName} ${appVersion} (${updateChannel})`,
+      message: `${appName} ${appVersion}`,
       detail: `
         Renderers: ${renderers}
-        Plugins: ${pluginList}
 
-        Maintained by QUINE Global
+        Based on the fork by QUINE Global
         Copyright © 2025
 
         Created by Guillermo Rauch
@@ -74,7 +58,7 @@ export const createMenu = (
     });
   };
   const menu = [
-    ...(process.platform === 'darwin' ? [darwinMenu(commandKeys, execCommand, showAbout)] : []),
+    darwinMenu(commandKeys, execCommand, showAbout),
     shellMenu(
       commandKeys,
       (command, focusedWindow) => execCommand(command, focusedWindow as BrowserWindow | undefined),
@@ -82,9 +66,9 @@ export const createMenu = (
     ),
     editMenu(commandKeys, execCommand),
     viewMenu(commandKeys, execCommand),
-    toolsMenu(commandKeys, execCommand),
+    toolsMenu(execCommand),
     windowMenu(commandKeys, execCommand),
-    helpMenu(commandKeys, showAbout)
+    helpMenu()
   ];
 
   return menu;

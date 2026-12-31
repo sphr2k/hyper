@@ -6,17 +6,14 @@
     "app": "target"
   },
   "files": [
-    "!node_modules/node-pty/prebuilds/{darwin-x64,win32-*}",
-    "!node_modules/native-reg/prebuilds"
+    "!node_modules/node-pty/prebuilds/{darwin-x64,win32-*}"
   ],
   "extraResources": [
-    "./bin/yarn-standalone.js",
-    "./bin/cli.js",
     {
-      "from": "./build/${os}/",
+      "from": "./build/mac/",
       "to": "./bin/",
       "filter": [
-        "hyper*"
+        "hyper"
       ]
     }
   ],
@@ -81,5 +78,6 @@
     "schemes": [
       "ssh"
     ]
-  }
+  },
+  "publish": null
 }

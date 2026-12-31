@@ -1,26 +1,19 @@
 import React from 'react';
 
-import type {TermsProps, HyperDispatch} from '../../typings/hyper';
-import {registerCommandHandlers} from '../command-registry';
+import type {TermsProps} from '../../typings/hyper';
 import {ObjectTypedKeys} from '../utils/object';
-import {decorate, getTermGroupProps} from '../utils/plugins';
 
-import StyleSheet_ from './style-sheet';
+import StyleSheet from './style-sheet';
 import type Term from './term';
-import TermGroup_ from './term-group';
-
-const TermGroup = decorate(TermGroup_, 'TermGroup');
-const StyleSheet = decorate(StyleSheet_, 'StyleSheet');
+import TermGroup from './term-group';
 
 const isMac = /Mac/.test(navigator.userAgent);
 
 export default class Terms extends React.Component<React.PropsWithChildren<TermsProps>> {
   terms: Record<string, Term>;
-  registerCommands: (cmds: Record<string, (e: any, dispatch: HyperDispatch) => void>) => void;
   constructor(props: TermsProps, context: any) {
     super(props, context);
     this.terms = {};
-    this.registerCommands = registerCommandHandlers;
     props.ref_(this);
   }
 
@@ -76,11 +69,10 @@ export default class Terms extends React.Component<React.PropsWithChildren<Terms
     const shift = !isMac && this.props.termGroups.length > 1;
     return (
       <div className={`terms_terms ${shift ? 'terms_termsShifted' : 'terms_termsNotShifted'}`}>
-        {this.props.customChildrenBefore}
         {this.props.termGroups.map((termGroup) => {
           const {uid} = termGroup;
           const isActive = uid === this.props.activeRootGroup;
-          const props = getTermGroupProps(uid, this.props, {
+          const props = {
             termGroup,
             terms: this.terms,
             activeSession: this.props.activeSession,
@@ -121,10 +113,8 @@ export default class Terms extends React.Component<React.PropsWithChildren<Terms
             macOptionSelectionMode: this.props.macOptionSelectionMode,
             disableLigatures: this.props.disableLigatures,
             screenReaderMode: this.props.screenReaderMode,
-            windowsPty: this.props.windowsPty,
-            imageSupport: this.props.imageSupport,
-            parentProps: this.props
-          });
+            imageSupport: this.props.imageSupport
+          };
 
           return (
             <div key={`d${uid}`} className={`terms_termGroup ${isActive ? 'terms_termGroupActive' : ''}`}>
@@ -132,7 +122,6 @@ export default class Terms extends React.Component<React.PropsWithChildren<Terms
             </div>
           );
         })}
-        {this.props.customChildren}
         <StyleSheet
           backgroundColor={this.props.backgroundColor}
           customCSS={this.props.customCSS}

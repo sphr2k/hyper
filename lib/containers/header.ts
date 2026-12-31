@@ -1,3 +1,4 @@
+import {connect} from 'react-redux';
 import {createSelector} from 'reselect';
 
 import type {HyperState, HyperDispatch, ITab} from '../../typings/hyper';
@@ -5,7 +6,6 @@ import {closeTab, changeTab, maximize, openHamburgerMenu, unmaximize, minimize, 
 import {requestTermGroup} from '../actions/term-groups';
 import Header from '../components/header';
 import {getRootGroups} from '../selectors';
-import {connect} from '../utils/plugins';
 
 const isMac = /Mac/.test(navigator.userAgent);
 
@@ -81,6 +81,6 @@ const mapDispatchToProps = (dispatch: HyperDispatch) => {
   };
 };
 
-export const HeaderContainer = connect(mapStateToProps, mapDispatchToProps, null)(Header, 'Header');
+export const HeaderContainer = connect(mapStateToProps, mapDispatchToProps)(Header);
 
 export type HeaderConnectedProps = ReturnType<typeof mapStateToProps> & ReturnType<typeof mapDispatchToProps>;
