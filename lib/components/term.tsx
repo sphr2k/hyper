@@ -1,4 +1,4 @@
-import {clipboard, shell} from 'electron';
+import {shell} from 'electron';
 import React from 'react';
 
 import {CanvasAddon} from '@xterm/addon-canvas';
@@ -18,7 +18,7 @@ import pickBy from 'lodash/pickBy';
 
 import type {TermProps} from '../../typings/hyper';
 import terms from '../terms';
-import processClipboard from '../utils/paste';
+import getPastedPaths from '../utils/paste';
 
 import SearchBox from './searchBox';
 
@@ -317,10 +317,10 @@ export default class Term extends React.PureComponent<
 
   // intercepting paste event for any necessary processing of
   // clipboard data, if result is falsy, paste event continues
-  onWindowPaste = (e: Event) => {
+  onWindowPaste = (e: ClipboardEvent) => {
     if (!this.props.isTermActive) return;
 
-    const processed = processClipboard();
+    const processed = getPastedPaths(e);
     if (processed) {
       e.preventDefault();
       e.stopPropagation();
@@ -331,13 +331,13 @@ export default class Term extends React.PureComponent<
   onMouseUp = (e: React.MouseEvent) => {
     if (this.props.quickEdit && e.button === 2) {
       if (this.term.hasSelection()) {
-        clipboard.writeText(this.term.getSelection());
+        void navigator.clipboard.writeText(this.term.getSelection());
         this.term.clearSelection();
       } else {
-        document.execCommand('paste');
+        void navigator.clipboard.readText().then((text) => this.term.paste(text));
       }
     } else if (this.props.copyOnSelect && this.term.hasSelection()) {
-      clipboard.writeText(this.term.getSelection());
+      void navigator.clipboard.writeText(this.term.getSelection());
     }
   };
 

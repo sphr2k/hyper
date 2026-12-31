@@ -1,28 +1,7 @@
-import {clipboard} from 'electron';
+import {webUtils} from 'electron';
 
-import plist from 'plist';
-
-const getPath = (platform: string) => {
-  switch (platform) {
-    case 'darwin': {
-      if (clipboard.has('NSFilenamesPboardType')) {
-        // Parse plist file containing the path list of copied files
-        const list = plist.parse(clipboard.read('NSFilenamesPboardType')) as plist.PlistArray;
-        return "'" + list.join("' '") + "'";
-      } else {
-        return null;
-      }
-    }
-    case 'win32': {
-      const filepath = clipboard.read('FileNameW');
-      return filepath.replace(new RegExp(String.fromCharCode(0), 'g'), '');
-    }
-    // Linux already pastes full path
-    default:
-      return null;
-  }
-};
-
-export default function processClipboard() {
-  return getPath(process.platform);
+// The quoted paths of files that were copied in Finder, or null for anything else
+export default function getPastedPaths(event: ClipboardEvent) {
+  const paths = Array.from(event.clipboardData?.files ?? [], (file) => webUtils.getPathForFile(file)).filter(Boolean);
+  return paths.length > 0 ? paths.map((path) => `'${path.replace(/'/g, `'\\''`)}'`).join(' ') : null;
 }

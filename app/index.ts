@@ -190,9 +190,8 @@ app.on('ready', () => {
 
         if (isDev) {
           // hwin.webContents.openDevTools({mode: 'detach'});
-          hwin.webContents.on('console-message', (_e, level, message, line, sourceId) => {
-            const labels = ['verbose', 'info', 'warn', 'error'];
-            console.log(`[renderer:${labels[level] ?? level}] ${message} (${sourceId}:${line})`);
+          hwin.webContents.on('console-message', ({level, message, lineNumber, sourceId}) => {
+            console.log(`[renderer:${level}] ${message} (${sourceId}:${lineNumber})`);
           });
         }
 
