@@ -19,15 +19,10 @@ import pickBy from 'lodash/pickBy';
 import type {TermProps} from '../../typings/hyper';
 import terms from '../terms';
 import processClipboard from '../utils/paste';
-import {decorate} from '../utils/plugins';
 
-import _SearchBox from './searchBox';
+import SearchBox from './searchBox';
 
 import '@xterm/xterm/css/xterm.css';
-
-const SearchBox = decorate(_SearchBox, 'SearchBox');
-
-const isWindows = ['Windows', 'Win16', 'Win32', 'WinCE'].includes(navigator.platform) || process.platform === 'win32';
 
 // map old hterm constants to xterm.js
 const CURSOR_STYLES = {
@@ -66,8 +61,6 @@ const getTermOptions = (props: TermProps): ITerminalOptions => {
     letterSpacing: props.letterSpacing,
     allowTransparency: needTransparency,
     macOptionClickForcesSelection: props.macOptionSelectionMode === 'force',
-    windowsMode: isWindows,
-    ...(isWindows && props.windowsPty && {windowsPty: props.windowsPty}),
     theme: {
       foreground: props.foregroundColor,
       background: backgroundColor,
@@ -210,7 +203,6 @@ export default class Term extends React.PureComponent<
         return props.webLinksActivationKey ? event[`${props.webLinksActivationKey}Key`] : true;
       };
 
-      // eslint-disable-next-line @typescript-eslint/unbound-method
       this.term.attachCustomKeyEventHandler(this.keyboardHandler);
       this.term.loadAddon(this.fitAddon);
       this.term.loadAddon(this.searchAddon);
@@ -323,17 +315,6 @@ export default class Term extends React.PureComponent<
     terms[this.props.uid] = this;
   }
 
-  getTermDocument() {
-    console.warn(
-      'The underlying terminal engine of Hyper no longer ' +
-        'uses iframes with individual `document` objects for each ' +
-        'terminal instance. This method call is retained for ' +
-        "backwards compatibility reasons. It's ok to attach directly" +
-        'to the `document` object of the main `window`.'
-    );
-    return document;
-  }
-
   // intercepting paste event for any necessary processing of
   // clipboard data, if result is falsy, paste event continues
   onWindowPaste = (e: Event) => {
@@ -416,10 +397,18 @@ export default class Term extends React.PureComponent<
     this.fitAddon.fit();
   }
 
-  keyboardHandler(e: any) {
+  keyboardHandler = (e: KeyboardEvent & {catched?: boolean}) => {
+    // Shift+Enter sends what Option+Enter does, so shells and prompts insert a line break.
+    if (e.key === 'Enter' && e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      if (e.type === 'keydown') {
+        this.term.input('\x1b\r');
+      }
+      e.preventDefault();
+      return false;
+    }
     // Has Mousetrap flagged this event as a command?
     return !e.catched;
-  }
+  };
 
   setBellSound(bell: 'SOUND' | false, sound: string | null) {
     if (bell && bell.toUpperCase() === 'SOUND') {
@@ -513,9 +502,7 @@ export default class Term extends React.PureComponent<
   render() {
     return (
       <div className={`term_fit ${this.props.isTermActive ? 'term_active' : ''}`} onMouseUp={this.onMouseUp}>
-        {this.props.customChildrenBefore}
         <div ref={this.onTermWrapperRef} className="term_fit term_wrapper" />
-        {this.props.customChildren}
         {this.props.search ? (
           <SearchBox
             dateFocused={this.props.search}

@@ -30,7 +30,7 @@ export type ITermState = Immutable<{
 }>;
 
 export type cursorShapes = 'BEAM' | 'UNDERLINE' | 'BLOCK';
-import type {FontWeight, IWindowsPty, Terminal} from '@xterm/xterm';
+import type {FontWeight, Terminal} from '@xterm/xterm';
 import type {ColorMap, configOptions} from './config';
 
 export type uiState = Immutable<{
@@ -65,18 +65,13 @@ export type uiState = Immutable<{
   lineHeight: number;
   macOptionSelectionMode: string;
   maximized: boolean;
-  messageDismissable: null | boolean;
-  messageText: string | null;
-  messageURL: string | null;
   modifierKeys: {
     altIsMeta: boolean;
     cmdIsMeta: boolean;
   };
   notifications: {
     font: boolean;
-    message: boolean;
     resize: boolean;
-    updates: boolean;
   };
   openAt: Record<string, number>;
   padding: string;
@@ -90,14 +85,8 @@ export type uiState = Immutable<{
   showWindowControls: boolean | 'left' | '';
   termCSS: string;
   uiFontFamily: string;
-  updateCanInstall: null | boolean;
-  updateCommand: string | null;
-  updateNotes: string | null;
-  updateReleaseUrl: string | null;
-  updateVersion: string | null;
   webGLRenderer: boolean;
   webLinksActivationKey: 'ctrl' | 'alt' | 'meta' | 'shift' | '';
-  windowsPty?: IWindowsPty;
   defaultProfile: string;
   profiles: configOptions['profiles'];
 }>;
@@ -129,30 +118,7 @@ export type IUiReducer = Reducer<uiState, HyperActions>;
 
 export type ISessionReducer = Reducer<sessionState, HyperActions>;
 
-import type {Middleware, Reducer} from 'redux';
-export type hyperPlugin = {
-  getTabProps: any;
-  getTabsProps: any;
-  getTermGroupProps: any;
-  getTermProps: any;
-  mapHeaderDispatch: any;
-  mapHyperDispatch: any;
-  mapHyperTermDispatch: any;
-  mapNotificationsDispatch: any;
-  mapTermsDispatch: any;
-  mapHeaderState: any;
-  mapHyperState: any;
-  mapHyperTermState: any;
-  mapNotificationsState: any;
-  mapTermsState: any;
-  middleware: Middleware;
-  onRendererUnload: any;
-  onRendererWindow: any;
-  reduceSessions: ISessionReducer;
-  reduceTermGroups: ITermGroupReducer;
-  reduceUI: IUiReducer;
-};
-
+import type {Reducer} from 'redux';
 export type HyperState = {
   ui: uiState;
   sessions: sessionState;
@@ -163,52 +129,38 @@ import type {UIActions} from './constants/ui';
 import type {ConfigActions} from './constants/config';
 import type {SessionActions} from './constants/sessions';
 import type {NotificationActions} from './constants/notifications';
-import type {UpdateActions} from './constants/updater';
 import type {TermGroupActions} from './constants/term-groups';
 import type {InitActions} from './constants';
 import type {TabActions} from './constants/tabs';
 
 export type HyperActions = (
-  | UIActions
-  | ConfigActions
-  | SessionActions
-  | NotificationActions
-  | UpdateActions
-  | TermGroupActions
-  | InitActions
-  | TabActions
+  UIActions | ConfigActions | SessionActions | NotificationActions | TermGroupActions | InitActions | TabActions
 ) & {effect?: () => void};
 
 import type configureStore from '../lib/store/configure-store';
 export type HyperDispatch = ReturnType<typeof configureStore>['dispatch'];
 
-import type {ReactChild, ReactNode} from 'react';
-type extensionProps = Partial<{
-  customChildren: ReactChild | ReactChild[];
-  customChildrenBefore: ReactChild | ReactChild[];
-  customCSS: string;
-  customInnerChildren: ReactChild | ReactChild[];
-}>;
-
+import type {ReactNode} from 'react';
 import type {HeaderConnectedProps} from '../lib/containers/header';
-export type HeaderProps = HeaderConnectedProps & extensionProps;
+export type HeaderProps = HeaderConnectedProps;
 
 import type {HyperConnectedProps} from '../lib/containers/hyper';
-export type HyperProps = HyperConnectedProps & extensionProps;
+export type HyperProps = HyperConnectedProps;
 
 import type {NotificationsConnectedProps} from '../lib/containers/notifications';
-export type NotificationsProps = NotificationsConnectedProps & extensionProps;
+export type NotificationsProps = NotificationsConnectedProps;
 
 import type Terms from '../lib/components/terms';
 import type {TermsConnectedProps} from '../lib/containers/terms';
-export type TermsProps = TermsConnectedProps & extensionProps & {ref_: (terms: Terms | null) => void};
+export type TermsProps = TermsConnectedProps & {ref_: (terms: Terms | null) => void};
 
 export type StyleSheetProps = {
   backgroundColor: string;
   borderColor: string;
+  customCSS: string;
   fontFamily: string;
   foregroundColor: string;
-} & extensionProps;
+};
 
 export type TabProps = {
   borderColor: string;
@@ -221,7 +173,7 @@ export type TabProps = {
   onSelect: () => void;
   text: string;
   lastFocused: Date | undefined;
-} & extensionProps;
+};
 
 export type ITab = {
   uid: string;
@@ -240,7 +192,7 @@ export type TabsProps = {
   defaultProfile: string;
   profiles: configOptions['profiles'];
   openNewTab: (profile: string) => void;
-} & extensionProps;
+};
 
 export type NotificationProps = {
   backgroundColor: string;
@@ -250,7 +202,7 @@ export type NotificationProps = {
   text?: string | null;
   userDismissable?: boolean | null;
   userDismissColor?: string;
-} & extensionProps;
+};
 
 export type SplitPaneProps = {
   borderColor: string;
@@ -265,7 +217,6 @@ import type Term from '../lib/components/term';
 export type TermGroupOwnProps = {
   cursorAccentColor?: string;
   fontSmoothing?: string;
-  parentProps: TermsProps;
   ref_: (uid: string, term: Term | null) => void;
   termGroup: ITermGroup;
   terms: Record<string, Term | null>;
@@ -308,7 +259,6 @@ export type TermGroupOwnProps = {
   | 'uiFontFamily'
   | 'webGLRenderer'
   | 'webLinksActivationKey'
-  | 'windowsPty'
   | 'imageSupport'
 >;
 
@@ -385,14 +335,11 @@ export type TermProps = {
   uiFontFamily: string;
   webGLRenderer: boolean;
   webLinksActivationKey: 'ctrl' | 'alt' | 'meta' | 'shift' | '';
-  windowsPty?: IWindowsPty;
   ref_: (uid: string, term: Term | null) => void;
-} & extensionProps;
+};
 
 // Utility types
 
 export type Mutable<T> = T extends Immutable<infer U> ? (Exclude<U, T> extends never ? U : Exclude<U, T>) : T;
 
 export type immutableRecord<T> = {[k in keyof T]: Immutable<T[k]>};
-
-export type Assignable<T, U> = {[k in keyof U]: k extends keyof T ? T[k] : U[k]} & Partial<T>;

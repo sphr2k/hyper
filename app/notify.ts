@@ -1,7 +1,5 @@
 import {app, Notification} from 'electron';
 
-import {icon} from './config/paths';
-
 export default function notify(title: string, body = '', details: {error?: any} = {}) {
   console.log(`[Notification] ${title}: ${body}`);
   if (details.error) {
@@ -17,5 +15,5 @@ export default function notify(title: string, body = '', details: {error?: any} 
 }
 
 const _createNotification = (title: string, body: string) => {
-  new Notification({title, body, ...(process.platform === 'linux' && {icon})}).show();
+  new Notification({title, body}).show();
 };

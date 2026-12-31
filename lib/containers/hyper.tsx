@@ -2,13 +2,13 @@ import React, {forwardRef, useEffect, useRef} from 'react';
 
 import Mousetrap from 'mousetrap';
 import type {MousetrapInstance} from 'mousetrap';
+import {connect} from 'react-redux';
 import {compile, serialize, stringify} from 'stylis';
 
 import type {HyperState, HyperProps, HyperDispatch} from '../../typings/hyper';
 import * as uiActions from '../actions/ui';
 import {getRegisteredKeys, getCommandHandler, shouldPreventDefault} from '../command-registry';
 import type Terms from '../components/terms';
-import {connect} from '../utils/plugins';
 
 import {HeaderContainer} from './header';
 import NotificationsContainer from './notifications';
@@ -100,12 +100,9 @@ const Hyper = forwardRef<HTMLDivElement, HyperProps>((props, ref) => {
       >
         <HeaderContainer />
         <TermsContainer ref_={onTermsRef} />
-        {props.customInnerChildren}
       </div>
 
       <NotificationsContainer />
-
-      {props.customChildren}
 
       <style jsx>
         {`
@@ -158,7 +155,7 @@ const mapDispatchToProps = (dispatch: HyperDispatch) => {
   };
 };
 
-const HyperContainer = connect(mapStateToProps, mapDispatchToProps, null, {forwardRef: true})(Hyper, 'Hyper');
+const HyperContainer = connect(mapStateToProps, mapDispatchToProps, null, {forwardRef: true})(Hyper);
 
 export default HyperContainer;
 

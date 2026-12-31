@@ -7,7 +7,6 @@
   "include": [
     "./lib/",
     "./test/",
-    "./cli/",
     "./typings/",
     "./react-icons/"
   ],

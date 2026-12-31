@@ -20,18 +20,8 @@ export type ColorMap = {
 };
 
 type rootConfigOptions = {
-  /**
-   * if `true` (default), Hyper will update plugins every 5 hours
-   * you can also set it to a custom time e.g. `1d` or `2h`
-   */
-  autoUpdatePlugins: boolean | string;
   /** if `true` hyper will be set as the default protocol client for SSH */
   defaultSSHApp: boolean;
-  /** if `true` hyper will not check for updates */
-  disableAutoUpdates: boolean;
-  /** choose either `'stable'` for receiving highly polished, or `'canary'` for less polished but more frequent updates */
-  updateChannel: 'stable' | 'canary';
-  useConpty?: boolean;
 };
 
 type profileConfigOptions = {
@@ -118,7 +108,7 @@ type profileConfigOptions = {
   preserveCWD: boolean;
   /**
    * if `true` on right click selected text will be copied or pasted if no
-   * selection is present (`true` by default on Windows and disables the context menu feature)
+   * selection is present (disables the context menu feature)
    */
   quickEdit: boolean;
   /**
@@ -131,26 +121,6 @@ type profileConfigOptions = {
   /**
    * the shell to run when spawning a new session (e.g. /usr/local/bin/fish)
    * if left empty, your system's login shell will be used by default
-   *
-   * Windows
-   * - Make sure to use a full path if the binary name doesn't work
-   * - Remove `--login` in shellArgs
-   *
-   * Windows Subsystem for Linux (WSL) - previously Bash on Windows
-   * - Example: `C:\\Windows\\System32\\wsl.exe`
-   *
-   * Git-bash on Windows
-   * - Example: `C:\\Program Files\\Git\\bin\\bash.exe`
-   *
-   * PowerShell on Windows
-   * - Example: `C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`
-   *
-   * Cygwin
-   * - Example: `C:\\cygwin64\\bin\\bash.exe`
-   *
-   * Git Bash
-   * - Example: `C:\\Program Files\\Git\\git-cmd.exe`
-   * Then Add `--command=usr/bin/bash.exe` to shellArgs
    */
   shell: string;
   /**
@@ -213,21 +183,6 @@ export type configOptions = rootConfigOptions &
 export type rawConfig = {
   config?: configOptions;
   /**
-   * a list of plugins to fetch and install from npm
-   * format: [@org/]project[#version]
-   * examples:
-   *   `hyperpower`
-   *   `@company/project`
-   *   `project#1.0.1`
-   */
-  plugins?: string[];
-  /**
-   * in development, you can create a directory under
-   * `plugins/local/` and include it here
-   * to load it and avoid it being `npm install`ed
-   */
-  localPlugins?: string[];
-  /**
    * Example
    * 'window:devtools': 'cmd+alt+o',
    */
@@ -236,7 +191,5 @@ export type rawConfig = {
 
 export type parsedConfig = {
   config: configOptions;
-  plugins: string[];
-  localPlugins: string[];
   keymaps: Record<string, string[]>;
 };

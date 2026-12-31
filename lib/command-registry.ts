@@ -3,7 +3,7 @@ import type {HyperDispatch} from '../typings/hyper';
 import {closeSearch} from './actions/sessions';
 import {ipcRenderer} from './utils/ipc';
 
-let commands: Record<string, (event: any, dispatch: HyperDispatch) => void> = {
+const commands: Record<string, (event: any, dispatch: HyperDispatch) => void> = {
   'editor:search-close': (e, dispatch) => {
     dispatch(closeSearch(undefined, e));
     window.focusActiveTerm();
@@ -11,7 +11,7 @@ let commands: Record<string, (event: any, dispatch: HyperDispatch) => void> = {
 };
 
 export const getRegisteredKeys = async () => {
-  const keymaps = await ipcRenderer.invoke('getDecoratedKeymaps');
+  const keymaps = await ipcRenderer.invoke('getKeymaps');
 
   return Object.keys(keymaps).reduce((result: Record<string, string>, actionName) => {
     const commandKeys = keymaps[actionName];
@@ -20,14 +20,6 @@ export const getRegisteredKeys = async () => {
     });
     return result;
   }, {});
-};
-
-export const registerCommandHandlers = (cmds: typeof commands) => {
-  if (!cmds) {
-    return;
-  }
-
-  commands = Object.assign(commands, cmds);
 };
 
 export const getCommandHandler = (command: string) => {

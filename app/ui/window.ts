@@ -1,11 +1,10 @@
 import {existsSync} from 'fs';
-import {isAbsolute, normalize, sep} from 'path';
+import {isAbsolute} from 'path';
 import {URL, fileURLToPath} from 'url';
 
 import {app, BrowserWindow, shell, Menu} from 'electron';
 import type {BrowserWindowConstructorOptions} from 'electron';
 
-import {enable as remoteEnable} from '@electron/remote/main';
 import isDev from 'electron-is-dev';
 import {getWorkingDirectoryFromPID} from 'native-process-working-directory';
 import electronDragClick from 'quine-electron-drag-click';
@@ -14,22 +13,17 @@ import {v4 as uuidv4} from 'uuid';
 import type {sessionExtraOptions} from '../../typings/common';
 import type {configOptions} from '../../typings/config';
 import {execCommand} from '../commands';
-import {getDefaultProfile} from '../config';
+import {getDefaultProfile, getWindowConfig} from '../config';
 import {icon, homeDirectory} from '../config/paths';
-import fetchNotifications from '../notifications';
 import notify from '../notify';
-import {decorateSessionOptions, decorateSessionClass} from '../plugins';
 import createRPC from '../rpc';
 import Session from '../session';
-import updater from '../updater';
 import {setRendererType, unsetRendererType} from '../utils/renderer-utils';
 import toElectronBackgroundColor from '../utils/to-electron-background-color';
 
 import contextMenuTemplate from './contextmenu';
 
-if (process.platform === 'darwin') {
-  electronDragClick();
-}
+electronDragClick();
 
 export function newWindow(
   options_: BrowserWindowConstructorOptions,
@@ -37,18 +31,13 @@ export function newWindow(
   fn?: (win: BrowserWindow) => void,
   profileName: string = getDefaultProfile()
 ): BrowserWindow {
-  const classOpts = Object.assign({uid: uuidv4()});
-  app.plugins.decorateWindowClass(classOpts);
-
   const winOpts: BrowserWindowConstructorOptions = {
     minWidth: 370,
     minHeight: 190,
     backgroundColor: toElectronBackgroundColor(cfg.backgroundColor || '#000'),
     titleBarStyle: 'hiddenInset',
     title: 'Hyper.app',
-    // we want to go frameless on Windows and Linux
-    frame: process.platform === 'darwin',
-    transparent: process.platform === 'darwin',
+    transparent: true,
     icon,
     show: Boolean(process.env.HYPER_DEBUG || process.env.HYPERTERM_DEBUG || isDev),
     acceptFirstMouse: true,
@@ -59,29 +48,23 @@ export function newWindow(
     },
     ...options_
   };
-  const window = new BrowserWindow(app.plugins.getDecoratedBrowserOptions(winOpts));
+  const window = new BrowserWindow(winOpts);
 
   window.profileName = profileName;
 
-  // Enable remote module on this window
-  remoteEnable(window.webContents);
-
-  window.uid = classOpts.uid;
-
-  app.plugins.onWindowClass(window);
-  window.uid = classOpts.uid;
+  window.uid = uuidv4();
 
   const rpc = createRPC(window);
   const sessions = new Map<string, Session>();
 
   const updateBackgroundColor = () => {
-    const cfg_ = app.plugins.getDecoratedConfig(profileName);
+    const cfg_ = getWindowConfig(profileName);
     window.setBackgroundColor(toElectronBackgroundColor(cfg_.backgroundColor || '#000'));
   };
 
   // config changes
   const cfgUnsubscribe = app.config.subscribe(() => {
-    const cfg_ = app.plugins.getDecoratedConfig(profileName);
+    const cfg_ = getWindowConfig(profileName);
 
     // notify renderer
     window.webContents.send('config change');
@@ -117,13 +100,6 @@ export function newWindow(
     // the callback passed as parameter, and deleted right after.
     (app.windowCallback || fn)(window);
     app.windowCallback = undefined;
-    fetchNotifications(window);
-    // auto updates
-    if (!isDev) {
-      updater(window);
-    } else {
-      console.log('ignoring auto updates during dev');
-    }
   });
 
   function createSession(extraOptions: sessionExtraOptions = {}) {
@@ -148,16 +124,10 @@ export function newWindow(
       cwd = cwd && isAbsolute(cwd) && existsSync(cwd) ? cwd : '';
     }
 
-    const profileCfg = app.plugins.getDecoratedConfig(profile);
+    const profileCfg = getWindowConfig(profile);
 
     // set working directory
-    let argPath = process.argv[1];
-    if (argPath && process.platform === 'win32') {
-      if (/[a-zA-Z]:"/.test(argPath)) {
-        argPath = argPath.replace('"', sep);
-      }
-      argPath = normalize(argPath + sep);
-    }
+    const argPath = process.argv[1];
     let workingDirectory = homeDirectory;
     if (argPath && isAbsolute(argPath)) {
       workingDirectory = argPath;
@@ -166,7 +136,7 @@ export function newWindow(
     }
 
     // remove the rows and cols, the wrong value of them will break layout when init create
-    const defaultOptions = Object.assign(
+    const options = Object.assign(
       {
         cwd: cwd || workingDirectory,
         splitDirection: undefined,
@@ -179,9 +149,7 @@ export function newWindow(
         uid
       }
     );
-    const options = decorateSessionOptions(defaultOptions);
-    const DecoratedSession = decorateSessionClass(Session);
-    const session = new DecoratedSession(options);
+    const session = new Session(options);
     sessions.set(uid, session);
     return {session, options};
   }
@@ -240,9 +208,8 @@ export function newWindow(
     const session = uid && sessions.get(uid);
     if (session) {
       if (escaped) {
-        const escapedData = session.shell?.endsWith('cmd.exe')
-          ? `"${data}"` // This is how cmd.exe does it
-          : `'${data.replace(/'/g, `'\\''`)}'`; // Inside a single-quoted string nothing is interpreted
+        // Inside a single-quoted string nothing is interpreted
+        const escapedData = `'${data.replace(/'/g, `'\\''`)}'`;
 
         session.write(escapedData);
       } else {
@@ -258,8 +225,7 @@ export function newWindow(
     void shell.openExternal(url);
   });
   rpc.on('open context menu', (selection) => {
-    const {createWindow} = app;
-    Menu.buildFromTemplate(contextMenuTemplate(createWindow, selection)).popup({window});
+    Menu.buildFromTemplate(contextMenuTemplate(selection)).popup({window});
   });
   rpc.on('open hamburger menu', ({x, y}) => {
     Menu.getApplicationMenu()!.popup({x: Math.ceil(x), y: Math.ceil(y)});
@@ -335,22 +301,8 @@ export function newWindow(
     return {action: 'allow'};
   });
 
-  // expose internals to extension authors
   window.rpc = rpc;
   window.sessions = sessions;
-
-  const load = () => {
-    app.plugins.onWindow(window);
-  };
-
-  // load plugins
-  load();
-
-  const pluginsUnsubscribe = app.plugins.subscribe(() => {
-    load();
-    window.webContents.send('plugins change');
-    updateBackgroundColor();
-  });
 
   // Keep track of focus time of every window, to figure out
   // which one of the existing window is the last focused.
@@ -369,7 +321,6 @@ export function newWindow(
     rpc.destroy();
     deleteSessions();
     cfgUnsubscribe();
-    pluginsUnsubscribe();
   };
   // Ensure focusTime is set on window open. The focus event doesn't
   // fire from the dock (see bug #583)

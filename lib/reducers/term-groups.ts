@@ -6,7 +6,6 @@ import {SESSION_ADD, SESSION_SET_ACTIVE} from '../../typings/constants/sessions'
 import type {SessionAddAction} from '../../typings/constants/sessions';
 import {TERM_GROUP_EXIT, TERM_GROUP_RESIZE} from '../../typings/constants/term-groups';
 import type {ITermGroup, ITermState, ITermGroups, ITermGroupReducer, Mutable} from '../../typings/hyper';
-import {decorateTermGroupsReducer} from '../utils/plugins';
 import findBySession from '../utils/term-groups';
 
 const MIN_SIZE = 0.05;
@@ -226,4 +225,4 @@ const reducer: ITermGroupReducer = (state = initialState, action) => {
   }
 };
 
-export default decorateTermGroupsReducer(reducer);
+export default reducer;

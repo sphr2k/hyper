@@ -1,11 +1,8 @@
 import React, {forwardRef, useState} from 'react';
 
 import type {HeaderProps} from '../../typings/hyper';
-import {decorate, getTabsProps} from '../utils/plugins';
 
-import Tabs_ from './tabs';
-
-const Tabs = decorate(Tabs_, 'Tabs');
+import Tabs from './tabs';
 
 const Header = forwardRef<HTMLElement, HeaderProps>((props, ref) => {
   const [headerMouseDownWindowX, setHeaderMouseDownWindowX] = useState<number>(0);
@@ -132,21 +129,17 @@ const Header = forwardRef<HTMLElement, HeaderProps>((props, ref) => {
           )}
         </div>
       )}
-      {props.customChildrenBefore}
       <Tabs
-        {...getTabsProps(props, {
-          tabs: props.tabs,
-          borderColor: props.borderColor,
-          backgroundColor: props.backgroundColor,
-          onClose: props.onCloseTab,
-          onChange: onChangeIntent,
-          fullScreen: props.fullScreen,
-          defaultProfile: props.defaultProfile,
-          profiles: props.profiles.asMutable({deep: true}),
-          openNewTab: props.openNewTab
-        })}
+        tabs={props.tabs}
+        borderColor={props.borderColor}
+        backgroundColor={props.backgroundColor}
+        onClose={props.onCloseTab}
+        onChange={onChangeIntent}
+        fullScreen={props.fullScreen}
+        defaultProfile={props.defaultProfile}
+        profiles={props.profiles.asMutable({deep: true})}
+        openNewTab={props.openNewTab}
       />
-      {props.customChildren}
 
       <style jsx>{`
         .header_header {

@@ -1,8 +1,4 @@
-import type {ExecFileOptions, ExecOptions} from 'child_process';
-
 import type {IpcMain, IpcRenderer} from 'electron';
-
-import type {configOptions} from './config';
 
 export type Session = {
   uid: string;
@@ -50,22 +46,12 @@ export type MainEvents = {
   'open context menu': string;
   'open external': {url: string};
   'open hamburger menu': {x: number; y: number};
-  'quit and install': never;
   resize: {uid: string; cols: number; rows: number};
   unmaximize: never;
 };
 
 export type RendererEvents = {
   ready: never;
-  'add notification': {text: string; url: string; dismissable: boolean};
-  'update available': {
-    releaseNotes: string;
-    releaseName: string;
-    releaseUrl: string;
-    canInstall: boolean;
-    // Linux: the command that updates it, when a package manager installed it.
-    updateCommand?: string;
-  };
   'open ssh': SSHDestination;
   'open file': {path: string};
   'move jump req': number | 'last';
@@ -91,7 +77,6 @@ export type RendererEvents = {
   'session move word left req': never;
   'session move word right req': never;
   'term selectAll': never;
-  reload: never;
   'session clear req': never;
   'split request horizontal': {activeUid?: string; profile?: string};
   'split request vertical': {activeUid?: string; profile?: string};
@@ -125,21 +110,7 @@ export interface TypedEmitter<Events> {
 type OptionalPromise<T> = T | Promise<T>;
 
 export type IpcCommands = {
-  'child_process.exec': (command: string, options: ExecOptions) => {stdout: string; stderr: string};
-  'child_process.execFile': (
-    file: string,
-    args: string[],
-    options: ExecFileOptions
-  ) => {
-    stdout: string;
-    stderr: string;
-  };
-  getLoadedPluginVersions: () => {name: string; version: string}[];
-  getPaths: () => {plugins: string[]; localPlugins: string[]};
-  getBasePaths: () => {path: string; localPath: string};
-  getDeprecatedConfig: () => Record<string, {css: string[]}>;
-  getDecoratedConfig: (profile: string) => configOptions;
-  getDecoratedKeymaps: () => Record<string, string[]>;
+  getKeymaps: () => Record<string, string[]>;
 };
 
 export interface IpcMainWithCommands extends IpcMain {

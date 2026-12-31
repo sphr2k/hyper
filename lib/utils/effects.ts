@@ -3,11 +3,7 @@ import type {Dispatch, Middleware} from 'redux';
 import type {HyperActions, HyperState} from '../../typings/hyper';
 /**
  * Simple redux middleware that executes
- * the `effect` field if provided in an action
- * since this is preceded by the `plugins`
- * middleware. It allows authors to interrupt,
- * defer or add to existing side effects at will
- * as the result of an action being triggered.
+ * the `effect` field if provided in an action.
  */
 const effectsMiddleware: Middleware<object, HyperState, Dispatch<HyperActions>> = () => (next) => (_action) => {
   // Redux 5 types a middleware's action as unknown: it's one of ours.

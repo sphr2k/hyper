@@ -131,45 +131,6 @@ const config: webpack.Configuration[] = [
       minimizer: [new TerserPlugin()]
     },
     target: 'electron-renderer'
-  },
-  {
-    mode: 'none',
-    name: 'hyper-cli',
-    resolve: {
-      extensions: ['.js', '.jsx', '.ts', '.tsx', '.json']
-    },
-    devtool: isProd ? false : 'cheap-module-source-map',
-    entry: './cli/index.ts',
-    output: {
-      path: path.join(__dirname, 'bin'),
-      filename: 'cli.js'
-    },
-    module: {
-      rules: [
-        {
-          test: /\.(js|jsx|ts|tsx)$/,
-          exclude: /node_modules/,
-          loader: 'babel-loader'
-        },
-        {
-          test: /index.js/,
-          loader: 'shebang-loader',
-          include: [/node_modules\/rc/]
-        }
-      ]
-    },
-    plugins: [
-      // spawn-sync is required by execa if node <= 0.10
-      new webpack.IgnorePlugin({resourceRegExp: /(.*\.js.map|spawn-sync)$/i}),
-      new webpack.DefinePlugin({
-        'process.env.NODE_ENV': JSON.stringify(nodeEnv)
-      })
-    ],
-    optimization: {
-      minimize: isProd ? true : false,
-      minimizer: [new TerserPlugin()]
-    },
-    target: 'node'
   }
 ];
 

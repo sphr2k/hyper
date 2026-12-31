@@ -1,10 +1,8 @@
-import {app, Menu} from 'electron';
+import {app} from 'electron';
 import type {BrowserWindow} from 'electron';
 
 import {openConfig, getConfig} from './config';
-import {updatePlugins} from './plugins';
 import {installCLI} from './utils/cli-install';
-import * as systemContextMenu from './utils/system-context-menu';
 
 const commands: Record<string, (focusedWindow?: BrowserWindow) => void> = {
   'window:new': () => {
@@ -35,12 +33,6 @@ const commands: Record<string, (focusedWindow?: BrowserWindow) => void> = {
   },
   'editor:selectAll': (focusedWindow) => {
     focusedWindow?.rpc.emit('term selectAll');
-  },
-  'plugins:update': () => {
-    updatePlugins();
-  },
-  'window:reload': (focusedWindow) => {
-    focusedWindow?.rpc.emit('reload');
   },
   'window:reloadFull': (focusedWindow) => {
     focusedWindow?.reload();
@@ -121,17 +113,6 @@ const commands: Record<string, (focusedWindow?: BrowserWindow) => void> = {
   },
   'cli:install': () => {
     void installCLI(true);
-  },
-  'window:hamburgerMenu': () => {
-    if (process.platform !== 'darwin' && ['', true].includes(getConfig().showHamburgerMenu)) {
-      Menu.getApplicationMenu()!.popup({x: 25, y: 22});
-    }
-  },
-  'systemContextMenu:add': () => {
-    systemContextMenu.add();
-  },
-  'systemContextMenu:remove': () => {
-    systemContextMenu.remove();
   },
   'window:toggleKeepOnTop': (focusedWindow) => {
     focusedWindow?.setAlwaysOnTop(!focusedWindow.isAlwaysOnTop());

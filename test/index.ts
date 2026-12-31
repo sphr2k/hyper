@@ -1,41 +1,15 @@
-// Native
+import fs from 'fs/promises';
 import path from 'path';
 
-// Packages
 import test from 'ava';
-import fs from 'fs-extra';
 import {_electron} from 'playwright';
 import type {ElectronApplication} from 'playwright';
 
 let app: ElectronApplication;
 
 test.before(async () => {
-  let pathToBinary;
-
-  switch (process.platform) {
-    case 'linux':
-      pathToBinary = path.join(__dirname, '../dist/linux-unpacked/hyper');
-      break;
-
-    case 'darwin':
-      pathToBinary = path.join(
-        __dirname,
-        process.arch === 'arm64'
-          ? '../dist/mac-arm64/Hyper.app/Contents/MacOS/Hyper'
-          : '../dist/mac/Hyper.app/Contents/MacOS/Hyper'
-      );
-      break;
-
-    case 'win32':
-      pathToBinary = path.join(__dirname, '../dist/win-unpacked/Hyper.exe');
-      break;
-
-    default:
-      throw new Error('Path to the built binary needs to be defined for this platform in test/index.js');
-  }
-
   app = await _electron.launch({
-    executablePath: pathToBinary
+    executablePath: path.join(__dirname, '../dist/mac-arm64/Hyper.app/Contents/MacOS/Hyper')
   });
   await app.firstWindow();
 });

@@ -1,4 +1,3 @@
-import {webFrame} from 'electron';
 import React from 'react';
 
 import {createRoot} from 'react-dom/client';
@@ -8,34 +7,22 @@ import type {configOptions} from '../typings/config';
 
 import {loadConfig, reloadConfig} from './actions/config';
 import init from './actions/index';
-import {addNotificationMessage} from './actions/notifications';
 import * as sessionActions from './actions/sessions';
 import * as termGroupActions from './actions/term-groups';
 import * as uiActions from './actions/ui';
-import * as updaterActions from './actions/updater';
 import HyperContainer from './containers/hyper';
 import rpc from './rpc';
 import configureStore from './store/configure-store';
 import * as config from './utils/config';
 import {getBase64FileData} from './utils/file';
-import * as plugins from './utils/plugins';
 
 console.log('[renderer] index.tsx starting, platform:', process.platform);
-
-// On Linux, the default zoom was somehow changed with Electron 3 (or maybe 2).
-// Setting zoom factor to 1.2 brings back the normal default size
-if (process.platform === 'linux') {
-  webFrame.setZoomFactor(1.2);
-}
 
 console.log('[renderer] configuring store');
 const store_ = configureStore();
 console.log('[renderer] store configured');
 
-Object.defineProperty(window, 'store', {get: () => store_});
 Object.defineProperty(window, 'rpc', {get: () => rpc});
-Object.defineProperty(window, 'config', {get: () => config});
-Object.defineProperty(window, 'plugins', {get: () => plugins});
 
 const fetchFileData = (configData: configOptions) => {
   const configInfo: configOptions = {...configData, bellSound: null};
@@ -217,20 +204,12 @@ rpc.on('open ssh', (parsedUrl) => {
   store_.dispatch(uiActions.openSSH(parsedUrl));
 });
 
-rpc.on('update available', ({releaseName, releaseNotes, releaseUrl, canInstall, updateCommand}) => {
-  store_.dispatch(updaterActions.updateAvailable(releaseName, releaseNotes, releaseUrl, canInstall, updateCommand));
-});
-
 rpc.on('move', (window) => {
   store_.dispatch(uiActions.windowMove(window));
 });
 
 rpc.on('windowGeometry change', (data) => {
   store_.dispatch(uiActions.windowGeometryUpdated(data));
-});
-
-rpc.on('add notification', ({text, url, dismissable}) => {
-  store_.dispatch(addNotificationMessage(text, url, dismissable));
 });
 
 rpc.on('enter full screen', () => {
@@ -252,7 +231,3 @@ root.render(
   </Provider>
 );
 console.log('[renderer] root.render called');
-
-rpc.on('reload', () => {
-  plugins.reload();
-});

@@ -8,7 +8,6 @@
   "scripts": {
     "start": "echo 'please run `pnpm run dev` in one tab and then `pnpm run app` in another one'",
     "app": "cross-env ELECTRONMON_LOGLEVEL=error electronmon target",
-    "app:parallels": "cross-env ELECTRONMON_LOGLEVEL=error HYPER_DISABLE_GPU=1 electronmon target",
     "dev": "concurrently -n \"Webpack,TypeScript\" -c \"cyan.bold,blue.bold\" \"webpack -w\" \"tsc --build -v --pretty --watch --preserveWatchOutput\" -k",
     "ts": "tsc --build -v --pretty --preserveWatchOutput",
     "build": "cross-env NODE_ENV=production webpack && tsc -b -v && cross-env BABEL_ENV=production babel target/renderer/bundle.js --out-file target/renderer/bundle.js --no-comments --minified",
@@ -22,7 +21,6 @@
     "dist": "pnpm run build && electron-builder -p never --mac",
     "clean": "node ./bin/rimraf-standalone.js node_modules && node ./bin/rimraf-standalone.js ./app/node_modules && node ./bin/rimraf-standalone.js ./app/renderer && node ./bin/rimraf-standalone.js ./target && node ./bin/rimraf-standalone.js ./dist",
     "generate-schema": "typescript-json-schema ./typings/config.d.ts rawConfig -o ./app/config/schema.json --required --skipLibCheck",
-    "uuaw": "uuaw",
     "install-app-deps": "pnpm --dir target install --frozen-lockfile --ignore-scripts && node bin/build-native.mjs"
   },
   "license": "MIT",
@@ -31,7 +29,6 @@
     "email": "team@zeit.co"
   },
   "dependencies": {
-    "@electron/remote": "2.1.4",
     "@redux-devtools/extension": "^4.0.1",
     "@xterm/addon-canvas": "0.7.0",
     "@xterm/addon-fit": "0.11.0",
@@ -42,19 +39,12 @@
     "@xterm/addon-web-links": "0.12.0",
     "@xterm/addon-webgl": "0.19.0",
     "@xterm/xterm": "5.5.0",
-    "args": "5.0.3",
-    "chalk": "6.0.1",
     "clsx": "2.1.1",
     "color": "5.0.3",
-    "columnify": "1.6.0",
     "css-loader": "7.1.5",
-    "got": "16.3.2",
     "json-loader": "0.5.7",
     "lodash": "4.18.1",
     "mousetrap": "https://github.com/chabou/mousetrap.git#useCapture",
-    "ms": "2.1.3",
-    "open": "11.0.4",
-    "ora": "10.0.0",
     "php-escape-shell": "1.0.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
@@ -62,11 +52,8 @@
     "react-use": "^17.6.1",
     "redux": "5.0.1",
     "redux-thunk": "3.1.0",
-    "registry-url": "^7.2.0",
     "reselect": "5.3.0",
     "seamless-immutable": "7.1.4",
-    "semver": "7.8.6",
-    "shebang-loader": "0.0.1",
     "styled-jsx": "5.1.7",
     "stylis": "4.4.0",
     "typescript-json-schema": "0.68.0",
@@ -84,15 +71,9 @@
     "@babel/plugin-proposal-optional-chaining": "7.21.0",
     "@babel/preset-react": "7.29.17",
     "@babel/preset-typescript": "7.29.17",
-    "@electron/rebuild": "^4.2.1",
-    "@types/args": "5.0.4",
-    "@types/async-retry": "1.4.9",
     "@types/color": "4.2.1",
-    "@types/columnify": "^1.5.4",
-    "@types/fs-extra": "11.0.4",
     "@types/lodash": "^4.17.28",
     "@types/mousetrap": "1.6.15",
-    "@types/ms": "2.1.0",
     "@types/node": "22.20.8",
     "@types/plist": "3.0.5",
     "@types/proxyquire": "^1.3.31",
@@ -124,10 +105,7 @@
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-react": "7.37.5",
     "husky": "^9.1.7",
-    "husky-init": "^8.0.0",
-    "inquirer": "15.0.0",
     "node-addon-api": "8.9.2",
-    "node-gyp": "^13.2.0",
     "null-loader": "4.0.1",
     "parse-url": "11.2.0",
     "playwright": "1.66.0",
@@ -139,7 +117,6 @@
     "terser-webpack-plugin": "^5.6.1",
     "ts-node": "10.9.2",
     "typescript": "6.0.3",
-    "uuaw": "^1.2.2",
     "webpack": "5.113.0",
     "zx": "^8.8.5"
   },
@@ -151,15 +128,11 @@
     ]
   },
   "resolutions": {
-    "@types/react": "18.3.12",
-    "@types/retry": "0.12.5",
-    "node-abi": "^3.81.0",
-    "node-gyp": "^13.2.0"
+    "@types/react": "18.3.12"
   },
   "pnpm": {
     "overrides": {
-      "@types/react": "18.3.12",
-      "node-gyp": "^13.2.0"
+      "@types/react": "18.3.12"
     }
   },
   "packageManager": "pnpm@10.34.9+sha512.f49b5a8ea0fdedb44bb3c0c1d6575092a53c2950d95b7ad15df11f17974877a2de3a01c07e934e9b28ce716e51c09a94962c7306d09be2e1e4b18a8c8762fd32"

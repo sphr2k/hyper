@@ -1,16 +1,11 @@
 import {EventEmitter} from 'events';
-import {dirname} from 'path';
 import {StringDecoder} from 'string_decoder';
 
 import defaultShell from 'default-shell';
-import type {IPty, IWindowsPtyForkOptions, spawn as npSpawn} from 'node-pty';
-import {shellEnvSync} from 'shell-env';
+import type {IPty, spawn as npSpawn} from 'node-pty';
 
 import * as config from './config';
-import {cliScriptPath} from './config/paths';
 import {productName, version} from './package.json';
-import {getDecoratedEnv} from './plugins';
-import {isFlatpak} from './utils/flatpak';
 import {getFallBackShellConfig} from './utils/shell-fallback';
 
 const createNodePtyError = () =>
@@ -24,8 +19,6 @@ try {
 } catch (_err) {
   throw createNodePtyError();
 }
-
-const useConpty = config.getConfig().useConpty;
 
 // Max duration to batch session data before sending it to the renderer process.
 const BATCH_DURATION_MS = 16;
@@ -129,10 +122,8 @@ export default class Session extends EventEmitter {
     const shell = _shell || defaultShell;
     const shellArgs = _shellArgs || defaultShellArgs;
 
-    const cleanEnv =
-      process.env['APPIMAGE'] && process.env['APPDIR'] ? shellEnvSync(_shell || defaultShell) : process.env;
     const baseEnv: Record<string, string> = {
-      ...cleanEnv,
+      ...(process.env as Record<string, string>),
       LANG: `${new Intl.DateTimeFormat().resolvedOptions().locale.replace(/-/, '_')}.UTF-8`,
       TERM: 'xterm-256color',
       COLORTERM: 'truecolor',
@@ -140,14 +131,6 @@ export default class Session extends EventEmitter {
       TERM_PROGRAM_VERSION: version,
       ...envFromConfig
     };
-    // path to AppImage mount point is added to PATH environment variable automatically
-    // which conflicts with the cli
-    if (baseEnv['APPIMAGE'] && baseEnv['APPDIR']) {
-      baseEnv['PATH'] = [dirname(cliScriptPath)]
-        .concat((baseEnv['PATH'] || '').split(':').filter((val) => !val.startsWith(baseEnv['APPDIR'])))
-        .join(':');
-    }
-
     // Electron has a default value for process.env.GOOGLE_API_KEY
     // We don't want to leak this to the shell
     // See https://github.com/vercel/hyper/issues/696
@@ -155,38 +138,9 @@ export default class Session extends EventEmitter {
       delete baseEnv.GOOGLE_API_KEY;
     }
 
-    const ptyEnv = getDecoratedEnv(baseEnv);
-
-    // When running as a Flatpak, this process (and anything node-pty spawns directly)
-    // is confined to the sandbox's mount namespace, where PATH is whatever the runtime
-    // sets (e.g. /app/bin:/usr/bin) and host-only locations like /usr/local or
-    // /home/linuxbrew aren't even mounted. Route the shell through `flatpak-spawn --host`
-    // so it actually runs on the host, like a normal terminal, and drop our sandboxed
-    // PATH so the host login shell computes its own from the host's profile scripts
-    // instead of inheriting the sandbox's.
-    let spawnCommand = shell;
-    let spawnArgs = shellArgs;
-    if (isFlatpak()) {
-      delete ptyEnv['PATH'];
-      spawnCommand = 'flatpak-spawn';
-      spawnArgs = ['--host', '--watch-bus', ...(cwd ? [`--directory=${cwd}`] : []), shell, ...shellArgs];
-    }
-
-    const options: IWindowsPtyForkOptions = {
-      cols,
-      rows,
-      cwd,
-      env: ptyEnv
-    };
-
-    // if config do not set the useConpty, it will be judged by the node-pty
-    if (typeof useConpty === 'boolean') {
-      options.useConpty = useConpty;
-    }
-
-    console.log('[session] spawning pty, command:', spawnCommand, 'args:', spawnArgs, 'useConpty:', options.useConpty);
+    console.log('[session] spawning pty, command:', shell, 'args:', shellArgs);
     try {
-      this.pty = spawn(spawnCommand, spawnArgs, options);
+      this.pty = spawn(shell, shellArgs, {cols, rows, cwd, env: baseEnv});
       console.log('[session] pty spawned, pid:', this.pty.pid);
     } catch (_err) {
       const err = _err as {message: string; stack?: string};

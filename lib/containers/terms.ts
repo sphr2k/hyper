@@ -1,3 +1,5 @@
+import {connect} from 'react-redux';
+
 import type {HyperState, HyperDispatch} from '../../typings/hyper';
 import {
   resizeSession,
@@ -10,7 +12,6 @@ import {
 import {openContextMenu} from '../actions/ui';
 import Terms from '../components/terms';
 import {getRootGroups} from '../selectors';
-import {connect} from '../utils/plugins';
 
 const mapStateToProps = (state: HyperState) => {
   const {sessions} = state.sessions;
@@ -53,7 +54,6 @@ const mapStateToProps = (state: HyperState) => {
     macOptionSelectionMode: state.ui.macOptionSelectionMode,
     disableLigatures: state.ui.disableLigatures,
     screenReaderMode: state.ui.screenReaderMode,
-    windowsPty: state.ui.windowsPty,
     imageSupport: state.ui.imageSupport
   };
 };
@@ -91,7 +91,7 @@ const mapDispatchToProps = (dispatch: HyperDispatch) => {
   };
 };
 
-const TermsContainer = connect(mapStateToProps, mapDispatchToProps, null, {forwardRef: true})(Terms, 'Terms');
+const TermsContainer = connect(mapStateToProps, mapDispatchToProps, null, {forwardRef: true})(Terms);
 
 export default TermsContainer;
 

@@ -1,21 +1,21 @@
-import {readFileSync, mkdirpSync} from 'fs-extra';
+import {copyFileSync, existsSync, mkdirSync, readFileSync} from 'fs';
+import {join} from 'path';
 
 import type {rawConfig} from '../../typings/config';
 import notify from '../notify';
 
 import {_init} from './init';
-import {migrateHyper3Config} from './migrate';
-import {defaultCfg, cfgPath, plugs, defaultPlatformKeyPath} from './paths';
+import {cfgDir, cfgPath, defaultCfg, defaultKeymap, schemaFile, schemaPath} from './paths';
 
 let defaultConfig: rawConfig;
 
 const _importConf = () => {
-  // init plugin directories if not present
-  mkdirpSync(plugs.base);
-  mkdirpSync(plugs.local);
-
   try {
-    migrateHyper3Config();
+    mkdirSync(cfgDir, {recursive: true});
+    copyFileSync(schemaPath, join(cfgDir, schemaFile));
+    if (!existsSync(cfgPath)) {
+      copyFileSync(defaultCfg, cfgPath);
+    }
   } catch (err) {
     console.error(err);
   }
@@ -28,10 +28,10 @@ const _importConf = () => {
   }
   const _defaultCfg = JSON.parse(defaultCfgRaw) as rawConfig;
 
-  // Importing platform specific keymap
+  // Importing the default keymap
   let content = '{}';
   try {
-    content = readFileSync(defaultPlatformKeyPath(), 'utf8');
+    content = readFileSync(defaultKeymap, 'utf8');
   } catch (err) {
     console.error(err);
   }

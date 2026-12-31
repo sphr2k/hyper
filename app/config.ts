@@ -6,7 +6,7 @@ import type {parsedConfig, configOptions} from '../typings/config';
 
 import {_import, getDefaultConfig} from './config/import';
 import _openConfig from './config/open';
-import {cfgPath, cfgDir} from './config/paths';
+import {cfgPath} from './config/paths';
 import notify from './notify';
 import {getColorMap} from './utils/colors';
 
@@ -14,7 +14,7 @@ const watchers: (() => unknown)[] = [];
 let cfg: parsedConfig = {} as any;
 let _watcher: FSWatcher;
 
-export const getDeprecatedCSS = (config: configOptions) => {
+const getDeprecatedCSS = (config: configOptions) => {
   const deprecated: string[] = [];
   const deprecatedCSS = ['x-screen', 'x-row', 'cursor-node', '::selection'];
   deprecatedCSS.forEach((css) => {
@@ -76,11 +76,6 @@ export const subscribe = (fn: () => unknown) => {
   };
 };
 
-export const getConfigDir = () => {
-  // expose config directory to load plugin from the right place
-  return cfgDir;
-};
-
 export const getDefaultProfile = () => {
   return cfg.config.defaultProfile || cfg.config.profiles[0]?.name || 'default';
 };
@@ -111,13 +106,6 @@ export const openConfig = () => {
   return _openConfig();
 };
 
-export const getPlugins = (): {plugins: string[]; localPlugins: string[]} => {
-  return {
-    plugins: cfg.plugins,
-    localPlugins: cfg.localPlugins
-  };
-};
-
 export const getKeymaps = () => {
   return cfg.keymaps;
 };
@@ -130,15 +118,15 @@ export const setup = () => {
 
 export {get as getWin, recordState as winRecord, defaults as windowDefaults} from './config/windows';
 
-export const fixConfigDefaults = (decoratedConfig: configOptions) => {
+const fixConfigDefaults = (config: configOptions) => {
   const defaultConfig = getDefaultConfig().config!;
-  decoratedConfig.colors = getColorMap(decoratedConfig.colors) || {};
+  config.colors = getColorMap(config.colors) || {};
   // We must have default colors for xterm css.
-  decoratedConfig.colors = {...defaultConfig.colors, ...decoratedConfig.colors};
-  return decoratedConfig;
+  config.colors = {...defaultConfig.colors, ...config.colors};
+  return config;
 };
 
-export const htermConfigTranslate = (config: configOptions) => {
+const htermConfigTranslate = (config: configOptions) => {
   const cssReplacements: Record<string, string> = {
     'x-screen x-row([ {.[])': '.xterm-rows > div$1',
     '.cursor-node([ {.[])': '.terminal-cursor$1',
@@ -154,3 +142,7 @@ export const htermConfigTranslate = (config: configOptions) => {
   });
   return config;
 };
+
+// The config of a profile as the windows use it.
+export const getWindowConfig = (profileName: string) =>
+  htermConfigTranslate(fixConfigDefaults(getProfileConfig(profileName)));

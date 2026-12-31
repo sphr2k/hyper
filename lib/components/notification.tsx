@@ -63,14 +63,12 @@ const Notification = forwardRef<HTMLDivElement, React.PropsWithChildren<Notifica
   const opacity = dismissing ? 0 : 1;
   return (
     <div ref={onElement} style={{opacity, backgroundColor, color}} className="notification_indicator">
-      {props.customChildrenBefore}
       {props.children || props.text}
       {props.userDismissable ? (
         <a className="notification_dismissLink" onClick={handleDismiss} style={{color: props.userDismissColor}}>
           [x]
         </a>
       ) : null}
-      {props.customChildren}
 
       <style jsx>{`
         .notification_indicator {

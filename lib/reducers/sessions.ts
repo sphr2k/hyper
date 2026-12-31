@@ -13,7 +13,6 @@ import {
   SESSION_SEARCH
 } from '../../typings/constants/sessions';
 import type {sessionState, session, Mutable, ISessionReducer} from '../../typings/hyper';
-import {decorateSessionsReducer} from '../utils/plugins';
 
 const initialState: sessionState = Immutable<Mutable<sessionState>>({
   sessions: {},
@@ -132,4 +131,4 @@ const reducer: ISessionReducer = (state = initialState, action) => {
   }
 };
 
-export default decorateSessionsReducer(reducer);
+export default reducer;

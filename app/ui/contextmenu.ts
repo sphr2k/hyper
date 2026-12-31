@@ -1,10 +1,9 @@
 import type {MenuItemConstructorOptions, BrowserWindow} from 'electron';
 
 import {execCommand} from '../commands';
-import {getProfiles} from '../config';
+import {getKeymaps, getProfiles} from '../config';
 import editMenu from '../menus/menus/edit';
 import shellMenu from '../menus/menus/shell';
-import {getDecoratedKeymaps} from '../plugins';
 
 const separator: MenuItemConstructorOptions = {type: 'separator'};
 
@@ -23,11 +22,8 @@ const filterCutCopy = (selection: string, menuItem: MenuItemConstructorOptions) 
   return menuItem;
 };
 
-const contextMenuTemplate = (
-  createWindow: (fn?: (win: BrowserWindow) => void, options?: Record<string, any>) => BrowserWindow,
-  selection: string
-) => {
-  const commandKeys = getCommandKeys(getDecoratedKeymaps());
+const contextMenuTemplate = (selection: string) => {
+  const commandKeys = getCommandKeys(getKeymaps());
   const _shell = shellMenu(
     commandKeys,
     (command, focusedWindow) => execCommand(command, focusedWindow as BrowserWindow | undefined),

@@ -1,33 +1,8 @@
-import vm from 'vm';
-
 import merge from 'lodash/merge';
 
 import type {parsedConfig, rawConfig, configOptions} from '../../typings/config';
 import notify from '../notify';
 import mapKeys from '../utils/map-keys';
-
-const _extract = (script?: vm.Script): Record<string, any> => {
-  const module: Record<string, any> = {};
-  script?.runInNewContext({module}, {displayErrors: true});
-  if (!module.exports) {
-    throw new Error('Error reading configuration: `module.exports` not set');
-  }
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return module.exports;
-};
-
-const _syntaxValidation = (cfg: string) => {
-  try {
-    return new vm.Script(cfg, {filename: '.hyper.js'});
-  } catch (_err) {
-    const err = _err as {name: string};
-    notify(`Error loading config: ${err.name}`, JSON.stringify(err), {error: err});
-  }
-};
-
-const _extractDefault = (cfg: string) => {
-  return _extract(_syntaxValidation(cfg));
-};
 
 // init config
 const _init = (userCfg: rawConfig, defaultCfg: rawConfig): parsedConfig => {
@@ -52,12 +27,9 @@ const _init = (userCfg: rawConfig, defaultCfg: rawConfig): parsedConfig => {
         return defaultCfg.config || ({} as configOptions);
       }
     })(),
-    // Merging platform specific keymaps with user defined keymaps
-    keymaps: mapKeys({...defaultCfg.keymaps, ...userCfg?.keymaps}),
-    // Ignore undefined values in plugin and localPlugins array Issue #1862
-    plugins: userCfg?.plugins?.filter(Boolean) || [],
-    localPlugins: userCfg?.localPlugins?.filter(Boolean) || []
+    // Merging default keymaps with user defined keymaps
+    keymaps: mapKeys({...defaultCfg.keymaps, ...userCfg?.keymaps})
   };
 };
 
-export {_init, _extractDefault};
+export {_init};

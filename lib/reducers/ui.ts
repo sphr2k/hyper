@@ -1,10 +1,8 @@
-import {release} from 'os';
-
 import Immutable from 'seamless-immutable';
 import type {Immutable as ImmutableType} from 'seamless-immutable';
 
 import {CONFIG_LOAD, CONFIG_RELOAD} from '../../typings/constants/config';
-import {NOTIFICATION_MESSAGE, NOTIFICATION_DISMISS} from '../../typings/constants/notifications';
+import {NOTIFICATION_DISMISS} from '../../typings/constants/notifications';
 import {
   SESSION_ADD,
   SESSION_RESIZE,
@@ -23,11 +21,7 @@ import {
   UI_ENTER_FULLSCREEN,
   UI_LEAVE_FULLSCREEN
 } from '../../typings/constants/ui';
-import {UPDATE_AVAILABLE} from '../../typings/constants/updater';
 import type {uiState, Mutable, IUiReducer} from '../../typings/hyper';
-import {decorateUIReducer} from '../utils/plugins';
-
-const isWindows = ['Windows', 'Win16', 'Win32', 'WinCE'].includes(navigator.platform) || process.platform === 'win32';
 
 const allowedCursorShapes = new Set(['BEAM', 'BLOCK', 'UNDERLINE']);
 const allowedCursorBlinkValues = new Set([true, false]);
@@ -84,23 +78,13 @@ const initial: uiState = Immutable<Mutable<uiState>>({
   activityMarkers: {},
   notifications: {
     font: false,
-    resize: false,
-    updates: false,
-    message: false
+    resize: false
   },
   fullScreen: false,
   foregroundColor: '#fff',
   backgroundColor: '#000',
   maximized: false,
-  updateVersion: null,
-  updateNotes: null,
-  updateReleaseUrl: null,
-  updateCanInstall: null,
-  updateCommand: null,
   _lastUpdate: null,
-  messageText: null,
-  messageURL: null,
-  messageDismissable: null,
   bell: 'SOUND',
   bellSoundURL: null, // directly relates to the value in the configuration file
   bellSound: null, // A base64 encoded binary string representation of the audio data from the bellSoundURL
@@ -253,9 +237,7 @@ const reducer: IUiReducer = (state = initial, action) => {
               ret.showWindowControls = config.showWindowControls;
             }
 
-            if (process.platform === 'win32' && (config.quickEdit === undefined || config.quickEdit === null)) {
-              ret.quickEdit = true;
-            } else if (typeof config.quickEdit !== 'undefined' && config.quickEdit !== null) {
+            if (typeof config.quickEdit !== 'undefined' && config.quickEdit !== null) {
               ret.quickEdit = config.quickEdit;
             }
 
@@ -277,15 +259,6 @@ const reducer: IUiReducer = (state = initial, action) => {
 
             if (config.screenReaderMode !== undefined) {
               ret.screenReaderMode = config.screenReaderMode;
-            }
-
-            const buildNumber = parseInt(release().split('.').at(-1) || '0', 10);
-            if (isWindows && !Number.isNaN(buildNumber) && buildNumber > 0) {
-              const useConpty = typeof config.useConpty === 'boolean' ? config.useConpty : buildNumber >= 18309;
-              ret.windowsPty = {
-                backend: useConpty ? 'conpty' : 'winpty',
-                buildNumber
-              };
             }
 
             if (config.imageSupport !== undefined) {
@@ -429,24 +402,6 @@ const reducer: IUiReducer = (state = initial, action) => {
       );
       break;
 
-    case NOTIFICATION_MESSAGE:
-      state_ = state.merge({
-        messageText: action.text,
-        messageURL: action.url,
-        messageDismissable: action.dismissable === true
-      });
-      break;
-
-    case UPDATE_AVAILABLE:
-      state_ = state.merge({
-        updateVersion: action.version,
-        updateNotes: action.notes || '',
-        updateReleaseUrl: action.releaseUrl,
-        updateCanInstall: !!action.canInstall,
-        updateCommand: action.command || null
-      });
-      break;
-
     case UI_ENTER_FULLSCREEN:
       state_ = state.set('fullScreen', true);
       break;
@@ -467,15 +422,7 @@ const reducer: IUiReducer = (state = initial, action) => {
     state_ = state_.merge({notifications: {resize: true}}, {deep: true});
   }
 
-  if (state.messageText !== state_.messageText || state.messageURL !== state_.messageURL) {
-    state_ = state_.merge({notifications: {message: true}}, {deep: true});
-  }
-
-  if (state.updateVersion !== state_.updateVersion) {
-    state_ = state_.merge({notifications: {updates: true}}, {deep: true});
-  }
-
   return state_;
 };
 
-export default decorateUIReducer(reducer);
+export default reducer;
