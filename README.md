@@ -21,7 +21,7 @@ With [mise](https://mise.jdx.dev), on macOS or x86_64 Linux:
 ```sh
 mise install
 mise run package   # dist/Hyper-0.0.0-mac-arm64.zip, signed ad hoc
-mise run check     # lint, tests and package, as in CI. On a Mac also the smoke test
+mise run check     # lint, tests and package, as in CI
 ```
 
 Bun bundles the app. On Linux, clang and lld compile two small native modules against a macOS SDK that the build downloads. CI builds there too.
@@ -30,5 +30,5 @@ Bun bundles the app. On Linux, clang and lld compile two small native modules ag
 
 ```sh
 bun run app     # build and start without packaging
-bun run smoke   # drive the packaged app in the background, on a Mac
+mise run smoke  # package the app and drive it in the background, on a Mac
 ```

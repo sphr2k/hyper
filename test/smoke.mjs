@@ -1,4 +1,4 @@
-// Drives the app from the newest ZIP in dist/ on a Mac without showing a window: `bun run smoke`.
+// Drives the app from the newest ZIP in dist/ on a Mac without showing a window: `mise run smoke`.
 // With --clipboard it also tests copy and paste, which replaces what is in the clipboard.
 import {execFileSync} from 'node:child_process';
 import {
@@ -16,11 +16,6 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 
 import {_electron} from 'playwright';
-
-if (process.env.CI || process.platform !== 'darwin') {
-  console.log('skipped: the smoke test runs only on a local Mac');
-  process.exit(0);
-}
 
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'hyper-smoke-')));
 const file = (name) => path.join(directory, name);

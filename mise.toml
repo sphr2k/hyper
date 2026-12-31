@@ -24,11 +24,11 @@ run = "bun test"
 depends = ["install"]
 run = "bun run dist"
 
-# Starts the app from the ZIP in dist/ without a window. Only on a Mac, CI skips it.
+# Starts the app from the ZIP in dist/ without a window. Only on a Mac and only by hand.
 [tasks.smoke]
 depends = ["package"]
 run = "bun run smoke"
 
-# CI runs this task on Linux.
+# CI runs only this task.
 [tasks.check]
-depends = ["lint", "test", "smoke"]
+depends = ["lint", "test", "package"]
