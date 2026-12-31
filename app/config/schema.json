@@ -277,10 +277,6 @@
                 "uiFontFamily": {
                     "type": "string"
                 },
-                "webGLRenderer": {
-                    "description": "Whether to use the WebGL renderer. Set it to false to use canvas-based\nrendering (slower, but supports transparent backgrounds)",
-                    "type": "boolean"
-                },
                 "webLinksActivationKey": {
                     "description": "keypress required for weblink activation: [ctrl | alt | meta | shift]",
                     "enum": [
@@ -579,10 +575,6 @@
                         "uiFontFamily": {
                             "type": "string"
                         },
-                        "webGLRenderer": {
-                            "description": "Whether to use the WebGL renderer. Set it to false to use canvas-based\nrendering (slower, but supports transparent backgrounds)",
-                            "type": "boolean"
-                        },
                         "webLinksActivationKey": {
                             "description": "keypress required for weblink activation: [ctrl | alt | meta | shift]",
                             "enum": [
@@ -648,7 +640,6 @@
                         "showHamburgerMenu",
                         "showWindowControls",
                         "termCSS",
-                        "webGLRenderer",
                         "webLinksActivationKey",
                         "workingDirectory"
                     ],

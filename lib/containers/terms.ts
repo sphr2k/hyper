@@ -49,7 +49,6 @@ const mapStateToProps = (state: HyperState) => {
     copyOnSelect: state.ui.copyOnSelect,
     modifierKeys: state.ui.modifierKeys,
     quickEdit: state.ui.quickEdit,
-    webGLRenderer: state.ui.webGLRenderer,
     webLinksActivationKey: state.ui.webLinksActivationKey,
     macOptionSelectionMode: state.ui.macOptionSelectionMode,
     disableLigatures: state.ui.disableLigatures,

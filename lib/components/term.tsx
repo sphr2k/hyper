@@ -1,7 +1,6 @@
 import {shell} from 'electron';
 import React from 'react';
 
-import {CanvasAddon} from '@xterm/addon-canvas';
 import {FitAddon} from '@xterm/addon-fit';
 import {ImageAddon} from '@xterm/addon-image';
 import {LigaturesAddon} from '@xterm/addon-ligatures';
@@ -67,6 +66,10 @@ const getTermOptions = (props: TermProps): ITerminalOptions => {
       cursor: props.cursorColor,
       cursorAccent: props.cursorAccentColor,
       selectionBackground: props.selectionColor,
+      overviewRulerBorder: '#00000000',
+      scrollbarSliderBackground: props.borderColor,
+      scrollbarSliderHoverBackground: props.borderColor,
+      scrollbarSliderActiveBackground: props.borderColor,
       black: props.colors.black,
       red: props.colors.red,
       green: props.colors.green,
@@ -85,7 +88,7 @@ const getTermOptions = (props: TermProps): ITerminalOptions => {
       brightWhite: props.colors.lightWhite
     },
     screenReaderMode: props.screenReaderMode,
-    overviewRulerWidth: 20,
+    overviewRuler: {width: 10},
     allowProposedApi: true
   };
 };
@@ -181,22 +184,9 @@ export default class Term extends React.PureComponent<
 
     if (!props.term) {
       const needTransparency = Color(props.backgroundColor).alpha() < 1;
-      let useWebGL = false;
-      if (props.webGLRenderer) {
-        if (needTransparency) {
-          console.warn(
-            'WebGL Renderer has been disabled since it does not support transparent backgrounds yet. ' +
-              'Falling back to canvas-based rendering.'
-          );
-        } else if (!isWebgl2Supported()) {
-          console.warn('WebGL2 is not supported on your machine. Falling back to canvas-based rendering.');
-        } else {
-          // Experimental WebGL renderer needs some more glue-code to make it work on Hyper.
-          // If you're working on enabling back WebGL, you will also need to look into `xterm-addon-ligatures` support for that renderer.
-          useWebGL = true;
-        }
-      }
-      Term.reportRenderer(props.uid, useWebGL ? 'WebGL' : 'Canvas');
+      // Without the add-on, xterm.js renders to the DOM. That leaves gaps between block characters.
+      const useWebGL = !needTransparency && isWebgl2Supported();
+      Term.reportRenderer(props.uid, useWebGL ? 'WebGL' : 'DOM');
 
       const shallActivateWebLink = (event: MouseEvent): boolean => {
         if (!event) return false;
@@ -217,15 +207,12 @@ export default class Term extends React.PureComponent<
         const webglAddon = new WebglAddon();
         this.term.loadAddon(webglAddon);
         webglAddon.onContextLoss(() => {
-          console.warn('WebGL context lost. Falling back to canvas-based rendering.');
+          console.warn('WebGL context lost. Falling back to DOM-based rendering.');
           webglAddon.dispose();
-          this.term.loadAddon(new CanvasAddon());
         });
-      } else {
-        this.term.loadAddon(new CanvasAddon());
       }
 
-      if (props.disableLigatures !== true && !useWebGL) {
+      if (props.disableLigatures !== true) {
         this.term.loadAddon(new LigaturesAddon());
       }
 
@@ -549,6 +536,11 @@ export default class Term extends React.PureComponent<
           .term_wrapper {
             /* TODO: decide whether to keep this or not based on understanding what xterm-selection is for */
             overflow: hidden;
+          }
+
+          /* xterm.js paints the padding around the text black. */
+          .term_wrapper .xterm .xterm-viewport {
+            background-color: transparent;
           }
         `}</style>
       </div>

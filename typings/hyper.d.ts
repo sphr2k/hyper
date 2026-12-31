@@ -1,5 +1,3 @@
-// eslint-disable-next-line eslint-comments/disable-enable-pair
-/* eslint-disable import/order */
 import type {Immutable, ImmutableDate} from 'seamless-immutable';
 import type Client from '../lib/utils/rpc';
 
@@ -85,7 +83,6 @@ export type uiState = Immutable<{
   showWindowControls: boolean | 'left' | '';
   termCSS: string;
   uiFontFamily: string;
-  webGLRenderer: boolean;
   webLinksActivationKey: 'ctrl' | 'alt' | 'meta' | 'shift' | '';
   defaultProfile: string;
   profiles: configOptions['profiles'];
@@ -257,7 +254,6 @@ export type TermGroupOwnProps = {
   | 'selectionColor'
   | 'sessions'
   | 'uiFontFamily'
-  | 'webGLRenderer'
   | 'webLinksActivationKey'
   | 'imageSupport'
 >;
@@ -333,7 +329,6 @@ export type TermProps = {
   term: Terminal | null;
   uid: string;
   uiFontFamily: string;
-  webGLRenderer: boolean;
   webLinksActivationKey: 'ctrl' | 'alt' | 'meta' | 'shift' | '';
   ref_: (uid: string, term: Term | null) => void;
 };

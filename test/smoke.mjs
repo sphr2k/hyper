@@ -107,7 +107,10 @@ try {
     await pause(600);
     const box = await page.locator('.xterm-screen').first().boundingBox();
     await page.mouse.dblclick(box.x + 20, box.y + 8);
-    await check('copy on select', async () => (await app.evaluate(({clipboard}) => clipboard.readText())) === 'selected');
+    await check(
+      'copy on select',
+      async () => (await app.evaluate(({clipboard}) => clipboard.readText())) === 'selected'
+    );
   }
 
   await emit('termgroup add req');

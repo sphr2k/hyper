@@ -31,7 +31,7 @@ class TermGroup_ extends React.PureComponent<TermGroupProps> {
     return map[uid];
   }
 
-  renderSplit(groups: JSX.Element[]) {
+  renderSplit(groups: React.JSX.Element[]) {
     const [first, ...rest] = groups;
     if (rest.length === 0) {
       return first;
@@ -99,7 +99,6 @@ class TermGroup_ extends React.PureComponent<TermGroupProps> {
       borderColor: this.props.borderColor,
       selectionColor: this.props.selectionColor,
       quickEdit: this.props.quickEdit,
-      webGLRenderer: this.props.webGLRenderer,
       webLinksActivationKey: this.props.webLinksActivationKey,
       macOptionSelectionMode: this.props.macOptionSelectionMode,
       disableLigatures: this.props.disableLigatures,
