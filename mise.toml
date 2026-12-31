@@ -5,7 +5,7 @@ lockfile_platforms = ["linux-x64", "macos-arm64"]
 [tools]
 bun = "1.5.0"
 # electron-builder and eslint run on it, and it brings the headers for the native modules.
-node = "24.24.0"
+node = "26.15.1"
 "github:indygreg/apple-platform-rs" = { version = "0.29.0", version_prefix = "apple-codesign/", bin = "rcodesign" }
 
 [tasks.install]
