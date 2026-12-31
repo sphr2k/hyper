@@ -10,61 +10,26 @@
   /></a>
 </p>
 
-<a href="https://www.irccloud.com/invite?channel=%23%23quine&amp;hostname=irc.libera.chat&amp;port=6697&amp;ssl=1" target="_blank"><img src="https://img.shields.io/badge/IRC-%23%23quine-1e72ff.svg?style=flat"  height="20"></a> [![Node CI](https://github.com/quine-global/hyper/actions/workflows/ci.yml/badge.svg?branch=canary)](https://github.com/quine-global/hyper/actions/workflows/ci.yml)
+Classic Hyper for macOS on Apple Silicon, a terminal built on web technologies. This is an independent fork of [Quine's Hyper](https://github.com/quine-global/hyper), itself a fork of [Vercel's Hyper](https://github.com/vercel/hyper). There are no releases yet.
 
-A terminal built on web technologies, forked from [Vercel's Hyper](https://hyper.is/). We care deeply about aesthetics and a modern feel. Visit [hyper.quineglobal.com](https://hyper.quineglobal.com/) to learn more.
+[Decision](https://github.com/sphr2k/architecture/blob/main/docs/adr/026-hyper-macos-arm64.md) · [Specification](https://github.com/sphr2k/architecture/blob/main/docs/specs/hyper.md) · [Agent instructions](AGENTS.md)
 
-## Install
+## Build
 
-With [Homebrew](https://brew.sh), on macOS or x86_64 Linux:
-
-```sh
-brew tap quine/tap https://git.quineglobal.com/quine-global/homebrew-tap.git
-brew trust quine/tap
-brew install --cask quine-hyper
-```
-
-The tap URL is required: without one, `brew tap` assumes a GitHub repo. Homebrew
-refuses to load casks from a tap you haven't trusted, hence `brew trust`. On
-macOS this installs `Hyper.app` and the `hyper` command, like the official
-`hyper` cask, so only one of the two can be installed. Update with
-`brew upgrade --cask quine-hyper`.
-
-Tapped it from the old address (`forge.quinefoundation.com`)? Point it at the
-new one:
+With [mise](https://mise.jdx.dev), on macOS or x86_64 Linux:
 
 ```sh
-brew tap --custom-remote quine/tap https://git.quineglobal.com/quine-global/homebrew-tap.git
+mise install
+mise run package   # dist/Hyper-0.0.0-mac-arm64.zip, signed ad hoc
+mise run check     # lint, tests and package, as in CI
 ```
 
-### Debian and Ubuntu
-
-From Quine Global's apt repo, signed with key
-`06249465F4C6A0A851211266772797169CE1D647`:
-
-```sh
-sudo install -d /etc/apt/keyrings
-sudo curl -fsSLo /etc/apt/keyrings/quine-packages.asc https://packages.quineglobal.com/quine-packages.asc
-sudo curl -fsSLo /etc/apt/sources.list.d/hyper.sources https://packages.quineglobal.com/hyper.sources
-sudo apt update && sudo apt install hyper
-```
-
-### Fedora and RHEL
-
-```sh
-sudo curl -fsSLo /etc/yum.repos.d/hyper.repo https://packages.quineglobal.com/hyper.repo
-sudo dnf install hyper
-```
-
-On Fedora Atomic (Silverblue, Kinoite, Aurora…), put the same file in
-`/etc/yum.repos.d/` and run `rpm-ostree install hyper`.
-
-Updates then come with the rest of the system (`apt upgrade`, `dnf upgrade`).
-For canary builds, use `hyper-canary.sources` or `hyper-canary.repo` instead.
+On Linux, clang and lld compile two small native modules against a macOS SDK that the build downloads. CI builds there too.
 
 ## Development
 
-1. Enable pnpm via Corepack (one-time): `corepack enable pnpm`
-2. Install dependencies: `pnpm install`
-3. Start dev build: `pnpm run dev`
-4. In another terminal: `pnpm run app`
+```sh
+mise run install
+pnpm run dev   # and in another terminal:
+pnpm run app
+```

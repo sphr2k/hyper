@@ -1,4 +1,4 @@
-// Which update channel Hyper follows (app/updater.ts, docs/updates.md).
+// Which update channel Hyper follows (app/updater.ts).
 // A canary build always follows canary: installing one is the opt-in, and
 // `updateChannel` can't say otherwise, because the config Hyper writes on
 // first run spells out the default ("stable") whether or not the user chose
