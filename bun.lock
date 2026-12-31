@@ -47,7 +47,7 @@
         "@types/react": "18.3.12",
         "@types/react-dom": "18.3.1",
         "@types/seamless-immutable": "7.1.19",
-        "@types/styled-jsx": "2.2.9",
+        "@types/styled-jsx": "3.4.4",
         "@types/stylis": "4.2.7",
         "@typescript-eslint/eslint-plugin": "8.75.0",
         "@typescript-eslint/parser": "8.76.0",
@@ -282,7 +282,7 @@
 
     "@types/seamless-immutable": ["@types/seamless-immutable@7.1.19", "", {}, "sha512-EBUncfvAjFqmOTlhp095M9DruNViePvR6bUJzIymEOdyu33/ats/G3cLcqTzGRQceUWbLuJrXm9H73XYimLb/Q=="],
 
-    "@types/styled-jsx": ["@types/styled-jsx@2.2.9", "", { "dependencies": { "@types/react": "*" } }, "sha512-W/iTlIkGEyTBGTEvZCey8EgQlQ5l0DwMqi3iOXlLs2kyBwYTXHKEiU6IZ5EwoRwngL8/dGYuzezSup89ttVHLw=="],
+    "@types/styled-jsx": ["@types/styled-jsx@3.4.4", "", { "dependencies": { "styled-jsx": "*" } }, "sha512-PRRa7gU7ske4Vs7sKWrqfKnuIIS6E/Yj5oKyxuM11AwOKhH9HlbQ7cKGLluXkOXzpEoDJE+6kQMj3AE34/JooQ=="],
 
     "@types/stylis": ["@types/stylis@4.2.7", "", {}, "sha512-VgDNokpBoKF+wrdvhAAfS55OMQpL6QRglwTwNC3kIgBrzZxA4WsFj+2eLfEA/uMUDzBcEhYmjSbwQakn/i3ajA=="],
 
