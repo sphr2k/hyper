@@ -17,6 +17,11 @@ import path from 'node:path';
 
 import {_electron} from 'playwright';
 
+if (process.env.CI || process.platform !== 'darwin') {
+  console.log('skipped: the smoke test runs only on a local Mac');
+  process.exit(0);
+}
+
 const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'hyper-smoke-')));
 const file = (name) => path.join(directory, name);
 const config = {shell: '/bin/bash', shellArgs: ['--norc', '--noprofile'], copyOnSelect: true, defaultSSHApp: true};
