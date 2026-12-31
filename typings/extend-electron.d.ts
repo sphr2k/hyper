@@ -12,7 +12,6 @@ declare global {
         options?: {size?: [number, number]; position?: [number, number]},
         profileName?: string
       ) => BrowserWindow;
-      setVersion: (version: string) => void;
     }
 
     // type Server = import('./rpc').Server;

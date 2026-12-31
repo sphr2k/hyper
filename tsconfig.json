@@ -1,18 +1,21 @@
 {
-  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "./dist/tmp/root/",
-    "composite": true
+    "allowJs": true,
+    "checkJs": false,
+    "esModuleInterop": true,
+    "jsx": "react",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "paths": {
+      "native-process-working-directory": ["./typings/native-process-working-directory.d.ts"],
+      "parse-url": ["./node_modules/parse-url/index.d.ts"]
+    },
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2022",
+    "types": ["bun", "node"]
   },
-  "include": [
-    "./lib/",
-    "./test/",
-    "./typings/",
-    "./react-icons/"
-  ],
-  "references": [
-    {
-      "path": "./app/tsconfig.json"
-    }
-  ]
+  "include": ["app", "bin", "lib", "react-icons", "test", "typings"]
 }

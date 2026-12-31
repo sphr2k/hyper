@@ -1,0 +1,5 @@
+[install]
+# In seconds. Hijacked packages are usually found within days.
+minimumReleaseAge = 172800
+linker = "hoisted"
+exact = true

@@ -1,11 +1,15 @@
-import configureStoreForDevelopment from './configure-store.dev';
-import configureStoreForProduction from './configure-store.prod';
+import {createStore, applyMiddleware} from 'redux';
+import {thunk as _thunk} from 'redux-thunk';
+import type {ThunkMiddleware} from 'redux-thunk';
 
-const configureStore = () => {
-  if (process.env.NODE_ENV === 'production') {
-    return configureStoreForProduction();
-  }
+import type {HyperState, HyperActions} from '../../typings/hyper';
+import rootReducer from '../reducers/index';
+import effects from '../utils/effects';
 
-  return configureStoreForDevelopment();
-};
+import writeMiddleware from './write-middleware';
+
+const thunk: ThunkMiddleware<HyperState, HyperActions> = _thunk;
+
+const configureStore = () => createStore(rootReducer, applyMiddleware(thunk, writeMiddleware, effects));
+
 export default configureStore;

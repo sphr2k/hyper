@@ -3,12 +3,14 @@ import {statSync} from 'fs';
 import {homedir} from 'os';
 import {resolve, join} from 'path';
 
-import isDev from 'electron-is-dev';
+import {app} from 'electron';
 
 const cfgFile = 'hyper.json';
 const defaultCfgFile = 'config-default.json';
 const schemaFile = 'schema.json';
 const homeDirectory = homedir();
+// The build's target directory, or app.asar
+const root = app.getAppPath();
 
 // If the user defines XDG_CONFIG_HOME they definitely want their config there
 let cfgDir = process.env.XDG_CONFIG_HOME
@@ -16,13 +18,13 @@ let cfgDir = process.env.XDG_CONFIG_HOME
   : join(homeDirectory, '.config', 'Hyper');
 
 let cfgPath = join(cfgDir, cfgFile);
-const schemaPath = resolve(__dirname, schemaFile);
+const schemaPath = join(root, 'config', schemaFile);
 
-const devDir = resolve(__dirname, '../..');
+const devDir = resolve(root, '..');
 const devCfg = join(devDir, cfgFile);
-const defaultCfg = resolve(__dirname, defaultCfgFile);
+const defaultCfg = join(root, 'config', defaultCfgFile);
 
-if (isDev) {
+if (!app.isPackaged) {
   // if a local config file exists, use it
   try {
     statSync(devCfg);
@@ -34,12 +36,12 @@ if (isDev) {
   }
 }
 
-const cliScriptPath = resolve(__dirname, '../../bin/hyper');
+const cliScriptPath = join(process.resourcesPath, 'bin/hyper');
 const cliLinkPath = '/usr/local/bin/hyper';
 
-const icon = resolve(__dirname, '../static/icon96x96.png');
+const icon = join(root, 'static/icon96x96.png');
 
-const defaultKeymap = resolve(__dirname, '../keymaps/darwin.json');
+const defaultKeymap = join(root, 'keymaps/darwin.json');
 
 export {
   cfgDir,

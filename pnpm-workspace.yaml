@@ -1,9 +1,0 @@
-packages: []
-minimumReleaseAge: 2880
-onlyBuiltDependencies:
-  - classic-level
-  - electron-winstaller
-  - leveldown
-  - unrs-resolver
-ignoredBuiltDependencies:
-  - core-js

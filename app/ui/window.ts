@@ -1,3 +1,4 @@
+import {randomUUID} from 'crypto';
 import {existsSync} from 'fs';
 import {isAbsolute} from 'path';
 import {URL, fileURLToPath} from 'url';
@@ -5,10 +6,8 @@ import {URL, fileURLToPath} from 'url';
 import {app, BrowserWindow, shell, Menu} from 'electron';
 import type {BrowserWindowConstructorOptions} from 'electron';
 
-import isDev from 'electron-is-dev';
 import {getWorkingDirectoryFromPID} from 'native-process-working-directory';
 import electronDragClick from 'quine-electron-drag-click';
-import {v4 as uuidv4} from 'uuid';
 
 import type {sessionExtraOptions} from '../../typings/common';
 import type {configOptions} from '../../typings/config';
@@ -39,7 +38,7 @@ export function newWindow(
     title: 'Hyper.app',
     transparent: true,
     icon,
-    show: Boolean(process.env.HYPER_DEBUG || process.env.HYPERTERM_DEBUG || isDev),
+    show: Boolean(process.env.HYPER_DEBUG || process.env.HYPERTERM_DEBUG || !app.isPackaged),
     acceptFirstMouse: true,
     webPreferences: {
       nodeIntegration: true,
@@ -52,7 +51,7 @@ export function newWindow(
 
   window.profileName = profileName;
 
-  window.uid = uuidv4();
+  window.uid = randomUUID();
 
   const rpc = createRPC(window);
   const sessions = new Map<string, Session>();
@@ -103,11 +102,10 @@ export function newWindow(
   });
 
   function createSession(extraOptions: sessionExtraOptions = {}) {
-    const uid = uuidv4();
-    const extraOptionsFiltered: sessionExtraOptions = {};
-    Object.keys(extraOptions).forEach((key) => {
-      if (extraOptions[key] !== undefined) extraOptionsFiltered[key] = extraOptions[key];
-    });
+    const uid = randomUUID();
+    const extraOptionsFiltered: sessionExtraOptions = Object.fromEntries(
+      Object.entries(extraOptions).filter(([, value]) => value !== undefined)
+    );
 
     const profile = extraOptionsFiltered.profile || profileName;
     const activeSession = extraOptionsFiltered.activeUid ? sessions.get(extraOptionsFiltered.activeUid) : undefined;

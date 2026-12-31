@@ -1,13 +1,13 @@
-import test from 'ava';
+import {expect, test} from 'bun:test';
 
 import toElectronBackgroundColor from '../../app/utils/to-electron-background-color.js';
 import {isHexColor} from '../testUtils/is-hex-color.js';
 
-test('toElectronBackgroundColor', (t) => {
-  t.false(false);
+test('toElectronBackgroundColor', () => {
+  expect(false).toBe(false);
 });
 
-test(`returns a color that's in hex`, (t) => {
+test(`returns a color that's in hex`, () => {
   const hexColor = '#BADA55';
   const rgbColor = 'rgb(0,0,0)';
   const rgbaColor = 'rgb(0,0,0, 55)';
@@ -15,15 +15,15 @@ test(`returns a color that's in hex`, (t) => {
   const hslaColor = 'hsl(15, 100%, 50%, 1)';
   const colorKeyword = 'pink';
 
-  t.true(isHexColor(toElectronBackgroundColor(hexColor)));
+  expect(isHexColor(toElectronBackgroundColor(hexColor))).toBe(true);
 
-  t.true(isHexColor(toElectronBackgroundColor(rgbColor)));
+  expect(isHexColor(toElectronBackgroundColor(rgbColor))).toBe(true);
 
-  t.true(isHexColor(toElectronBackgroundColor(rgbaColor)));
+  expect(isHexColor(toElectronBackgroundColor(rgbaColor))).toBe(true);
 
-  t.true(isHexColor(toElectronBackgroundColor(hslColor)));
+  expect(isHexColor(toElectronBackgroundColor(hslColor))).toBe(true);
 
-  t.true(isHexColor(toElectronBackgroundColor(hslaColor)));
+  expect(isHexColor(toElectronBackgroundColor(hslaColor))).toBe(true);
 
-  t.true(isHexColor(toElectronBackgroundColor(colorKeyword)));
+  expect(isHexColor(toElectronBackgroundColor(colorKeyword))).toBe(true);
 });

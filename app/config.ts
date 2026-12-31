@@ -90,8 +90,9 @@ export const getProfiles = () => {
 };
 
 export const getProfileConfig = (profileName: string): configOptions => {
-  const {profiles, defaultProfile, ...baseConfig} = cfg.config;
-  const profileConfig = profiles.find((p) => p.name === profileName)?.config || {};
+  const {profiles, defaultProfile, ...rest} = cfg.config;
+  const baseConfig: Record<string, any> = rest;
+  const profileConfig: Record<string, any> = profiles.find((p) => p.name === profileName)?.config || {};
   for (const key in profileConfig) {
     if (typeof baseConfig[key] === 'object' && !Array.isArray(baseConfig[key])) {
       baseConfig[key] = {...baseConfig[key], ...profileConfig[key]};
@@ -99,7 +100,7 @@ export const getProfileConfig = (profileName: string): configOptions => {
       baseConfig[key] = profileConfig[key];
     }
   }
-  return {...baseConfig, defaultProfile, profiles};
+  return {...baseConfig, defaultProfile, profiles} as configOptions;
 };
 
 export const openConfig = () => {
@@ -108,12 +109,6 @@ export const openConfig = () => {
 
 export const getKeymaps = () => {
   return cfg.keymaps;
-};
-
-export const setup = () => {
-  cfg = _import();
-  _watch();
-  checkDeprecatedConfig();
 };
 
 export {get as getWin, recordState as winRecord, defaults as windowDefaults} from './config/windows';
@@ -146,3 +141,8 @@ const htermConfigTranslate = (config: configOptions) => {
 // The config of a profile as the windows use it.
 export const getWindowConfig = (profileName: string) =>
   htermConfigTranslate(fixConfigDefaults(getProfileConfig(profileName)));
+
+// Other modules read the config while they load.
+cfg = _import();
+_watch();
+checkDeprecatedConfig();
