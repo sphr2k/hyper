@@ -33,7 +33,7 @@ console.log(path.basename(archive));
 execFileSync('ditto', ['-x', '-k', archive, directory]);
 
 const app = await _electron.launch({
-  executablePath: file('Hyper.app/Contents/MacOS/Hyper'),
+  executablePath: file('Hyper.app/Contents/MacOS/sphr2k-hyper'),
   args: [`--user-data-dir=${file('data')}`],
   env: {...process.env, XDG_CONFIG_HOME: directory}
 });

@@ -1,5 +1,5 @@
 {
-  "appId": "com.quineglobal.hyper",
+  "appId": "com.sphr2k.hyper",
   "afterPack": "./bin/after-pack.js",
   "npmRebuild": false,
   "directories": {
@@ -24,6 +24,7 @@
     "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
     "category": "public.app-category.developer-tools",
     "extendInfo": {
+      "CFBundleExecutable": "sphr2k-hyper",
       "CFBundleDocumentTypes": [
         {
           "CFBundleTypeName": "Folders",
@@ -47,6 +48,7 @@
       "NSDownloadsFolderUsageDescription": "An application in Hyper wants to access the Downloads folder.",
       "NSFileProviderDomainUsageDescription": "An application in Hyper wants to access files managed by a file provider.",
       "NSFileProviderPresenceUsageDescription": "An application in Hyper wants to be informed when other apps access files that it manages.",
+      "NSLocalNetworkUsageDescription": "An application in Hyper wants to access devices on your local network.",
       "NSLocationUsageDescription": "An application in Hyper wants to access your location information.",
       "NSMicrophoneUsageDescription": "An application in Hyper wants to use your microphone.",
       "NSMotionUsageDescription": "An application in Hyper wants to use the device’s accelerometer.",
