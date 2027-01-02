@@ -55,7 +55,7 @@
     "@types/seamless-immutable": "7.1.19",
     "@types/styled-jsx": "3.4.4",
     "@types/stylis": "4.2.7",
-    "electron": "45.8.2",
+    "electron": "45.8.3",
     "electron-builder": "26.18.0",
     "eslint": "10.17.0",
     "native-process-working-directory": "1.0.2",
